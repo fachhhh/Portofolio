@@ -1,0 +1,85 @@
+.paper-flight {
+  position: fixed;
+  z-index: 14000;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.paper-flight__craft {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: clamp(180px, 23vw, 310px);
+  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+}
+
+.paper-flight__craft svg { display: block; width: 100%; overflow: visible; }
+.paper-flight__sheet,
+.paper-flight__left,
+.paper-flight__right,
+.paper-flight__wing,
+.paper-flight__body {
+  stroke: var(--color-ink-950);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+.paper-flight__sheet { fill: var(--color-paper-50); }
+.paper-flight__left { fill: var(--color-paper-100); transform-origin: 120px 80px; opacity: 0; }
+.paper-flight__right { fill: var(--color-yellow-400); transform-origin: 120px 80px; opacity: 0; }
+.paper-flight__wing { fill: var(--color-paper-50); opacity: 0; }
+.paper-flight__body { fill: var(--color-red-500); opacity: 0; }
+
+.paper-flight--lock .paper-flight__craft { animation: paper-release 100ms linear both; }
+.paper-flight--fold .paper-flight__sheet { animation: paper-sheet-fold 400ms var(--ease-snappy) both; }
+.paper-flight--fold .paper-flight__left { animation: paper-left-fold 400ms var(--ease-snappy) both; }
+.paper-flight--fold .paper-flight__right { animation: paper-right-fold 400ms var(--ease-snappy) both; }
+.paper-flight--fold .paper-flight__wing,
+.paper-flight--fold .paper-flight__body { animation: paper-form 160ms linear 250ms both; }
+.paper-flight--anticipate .paper-flight__sheet,
+.paper-flight--anticipate .paper-flight__left,
+.paper-flight--anticipate .paper-flight__right { opacity: 0; }
+.paper-flight--anticipate .paper-flight__wing,
+.paper-flight--anticipate .paper-flight__body { opacity: 1; }
+.paper-flight--anticipate .paper-flight__craft { transform: translate(-58%, -46%) rotate(-7deg); }
+.paper-flight--fly .paper-flight__sheet,
+.paper-flight--fly .paper-flight__left,
+.paper-flight--fly .paper-flight__right { opacity: 0; }
+.paper-flight--fly .paper-flight__wing,
+.paper-flight--fly .paper-flight__body { opacity: 1; }
+.paper-flight--fly .paper-flight__craft { animation: paper-curved-flight 720ms cubic-bezier(0.38, 0.08, 0.85, 0.35) both; }
+
+.paper-flight--reduced .paper-flight__craft,
+.paper-flight--reduced .paper-flight__sheet,
+.paper-flight--reduced .paper-flight__left,
+.paper-flight--reduced .paper-flight__right,
+.paper-flight--reduced .paper-flight__wing,
+.paper-flight--reduced .paper-flight__body { animation-duration: 1ms !important; }
+.paper-flight--reduced.paper-flight--fold .paper-flight__sheet { opacity: 0; }
+.paper-flight--reduced.paper-flight--fold .paper-flight__wing,
+.paper-flight--reduced.paper-flight--fold .paper-flight__body { opacity: 1; }
+
+@keyframes paper-release {
+  from { transform: translate(-50%, -50%) scale(0.94, 0.88); }
+  to { transform: translate(-50%, -50%); }
+}
+@keyframes paper-sheet-fold { 0%, 62% { opacity: 1; } to { opacity: 0; } }
+@keyframes paper-left-fold {
+  from { opacity: 0; transform: scaleX(0.25) skewY(8deg); }
+  34% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes paper-right-fold {
+  from { opacity: 0; transform: scaleX(0.25) skewY(-8deg); }
+  34% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes paper-form { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: none; } }
+@keyframes paper-curved-flight {
+  0% { transform: translate(-58%, -46%) rotate(-7deg) scale(1); }
+  18% { transform: translate(-72%, -33%) rotate(-12deg) scale(0.98); }
+  48% { transform: translate(8vw, -22vh) rotate(-24deg) scale(0.84); }
+  78% { transform: translate(38vw, -48vh) rotate(-31deg) scale(0.58); }
+  100% { transform: translate(66vw, -72vh) rotate(-36deg) scale(0.34); }
+}

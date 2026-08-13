@@ -1,0 +1,70 @@
+.spe { position: fixed; z-index: 12000; inset: 0; overflow: hidden; pointer-events: auto; cursor: wait; }
+.spe-shell { position: absolute; inset: -6px; overflow: hidden; transform-origin: left top; background: var(--color-yellow-400); border: 4px solid var(--color-ink-950); will-change: transform; }
+.spe-letter { position: absolute; z-index: 1; inset: 6%; padding: 20px; border: 4px solid var(--color-ink-950); background: var(--color-paper-50); color: var(--color-ink-950); font: 600 0.68rem var(--font-mono); }
+.spe-letter i { display: block; width: 64%; height: 4px; margin-top: 16px; background: var(--color-ink-950); box-shadow: 0 12px 0 var(--color-red-500), 0 24px 0 var(--color-ink-950); }
+.spe-body { position: absolute; z-index: 2; inset: 30% 0 0; background: var(--color-paper-100); border-top: 4px solid var(--color-ink-950); }
+.spe-body__left,
+.spe-body__right { position: absolute; inset: 0; background: var(--color-paper-200); }
+.spe-body__left { clip-path: polygon(0 0, 52% 52%, 0 100%); }
+.spe-body__right { clip-path: polygon(100% 0, 48% 52%, 100% 100%); background: var(--color-paper-50); }
+.spe-flap { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 58%; transform-origin: top center; clip-path: polygon(0 0, 100% 0, 50% 100%); background: var(--color-red-500); border-bottom: 4px solid var(--color-ink-950); }
+.spe-seal { position: absolute; z-index: 4; left: 50%; top: 49%; display: grid; place-items: center; width: 54px; height: 54px; transform: translate(-50%, -50%); border: 4px solid var(--color-ink-950); border-radius: 50%; background: var(--color-yellow-400); color: var(--color-ink-950); font: 700 0.75rem var(--font-mono); }
+
+.spe--entry-press .spe-shell { transform: translate(var(--spe-x), var(--spe-y)) scale(calc(var(--spe-sx) * 0.985), calc(var(--spe-sy) * 0.985)); }
+.spe--entry-press .spe-flap,
+.spe--entry-press .spe-body,
+.spe--entry-press .spe-seal { opacity: 0; }
+.spe--entry-form .spe-shell { animation: spe-expand 152ms var(--ease-hard-exit) both; }
+.spe--entry-form .spe-flap { animation: spe-flap-open 152ms var(--ease-snappy) both; }
+.spe--entry-form .spe-body { animation: spe-envelope-form 152ms var(--ease-snappy) both; }
+.spe--entry-form .spe-seal { opacity: 0; }
+.spe--entry-seal .spe-shell { transform: none; }
+.spe--entry-seal .spe-letter { animation: spe-letter-in 145ms var(--ease-hard-exit) both; }
+.spe--entry-seal .spe-flap { animation: spe-flap-close 145ms var(--ease-snappy) both; }
+.spe--entry-seal .spe-seal { animation: spe-seal-lock 100ms var(--ease-snappy) 55ms both; }
+.spe--entry-covered .spe-shell,
+.spe--exit-covered .spe-shell { transform: none; }
+.spe--entry-open .spe-shell { transform: none; background: transparent; border-color: transparent; }
+.spe--entry-open .spe-body { animation: spe-body-open 220ms var(--ease-hard-exit) both; }
+.spe--entry-open .spe-flap { animation: spe-flap-release 220ms var(--ease-hard-exit) both; }
+.spe--entry-open .spe-letter,
+.spe--entry-open .spe-seal { animation: spe-letter-clear 170ms var(--ease-hard-exit) both; }
+
+.spe--exit-prepare .spe-shell { opacity: 0; }
+.spe--exit-envelope .spe-shell { background: transparent; border-color: transparent; }
+.spe--exit-envelope .spe-body { animation: spe-body-close 195ms var(--ease-snappy) both; }
+.spe--exit-envelope .spe-flap { animation: spe-flap-return 195ms var(--ease-snappy) both; }
+.spe--exit-envelope .spe-letter { animation: spe-letter-return 160ms var(--ease-snappy) both; }
+.spe--exit-envelope .spe-seal { animation: spe-seal-lock 110ms var(--ease-snappy) 65ms both; }
+.spe--exit-release .spe-shell { animation: spe-dock 220ms var(--ease-settle) both; }
+
+.spe--reduced .spe-shell,
+.spe--reduced .spe-body,
+.spe--reduced .spe-flap,
+.spe--reduced .spe-letter,
+.spe--reduced .spe-seal { animation: none !important; transition: none !important; }
+.spe--reduced.spe--entry-press .spe-shell,
+.spe--reduced.spe--exit-prepare .spe-shell { transform: none; opacity: 0; }
+.spe--reduced.spe--entry-covered .spe-shell,
+.spe--reduced.spe--exit-covered .spe-shell { transform: none; opacity: 1; }
+.spe--reduced.spe--entry-open .spe-shell,
+.spe--reduced.spe--exit-release .spe-shell { transform: none; opacity: 0; }
+
+@keyframes spe-expand { from { transform: translate(var(--spe-x), var(--spe-y)) scale(calc(var(--spe-sx) * 0.985), calc(var(--spe-sy) * 0.985)); } to { transform: none; } }
+@keyframes spe-envelope-form { from { opacity: 0; transform: translateY(35%); } to { opacity: 1; transform: none; } }
+@keyframes spe-flap-open { from { opacity: 0; transform: scaleY(0.15); } to { opacity: 1; transform: rotateX(0); } }
+@keyframes spe-letter-in { to { transform: translateY(34%) scale(0.88, 0.64); } }
+@keyframes spe-flap-close { from { transform: rotateX(0); } to { transform: rotateX(180deg); } }
+@keyframes spe-seal-lock { from { opacity: 0; transform: translate(-50%, -50%) scale(1.35); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes spe-body-open { to { transform: translateY(105%); } }
+@keyframes spe-flap-release { to { transform: translateY(-105%); } }
+@keyframes spe-letter-clear { to { opacity: 0; transform: scale(1.03); } }
+@keyframes spe-body-close { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes spe-flap-return { from { transform: translateY(-105%); } to { transform: rotateX(180deg); } }
+@keyframes spe-letter-return { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: translateY(34%) scale(0.88, 0.64); } }
+@keyframes spe-dock { from { transform: none; } to { transform: translate(var(--spe-x), var(--spe-y)) scale(var(--spe-sx), var(--spe-sy)); opacity: 0.98; } }
+
+@media (max-width: 600px) {
+  .spe-letter { inset: 5%; padding: 12px; }
+  .spe-seal { width: 44px; height: 44px; }
+}

@@ -1,0 +1,751 @@
+/* ─── FONTS — must precede all other imports ──────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+/* ─── TAILWIND ────────────────────────────────────────────────────────────── */
+@import 'tailwindcss';
+
+/* ─── DESIGN TOKENS ───────────────────────────────────────────────────────── */
+@theme {
+  /* ── Ink ── */
+  --color-ink-950: #0A090B;
+  --color-ink-900: #151216;
+  --color-ink-800: #242025;
+  --color-ink-700: #373038;
+
+  /* ── Paper ── */
+  --color-paper-50:  #FFF8E8;
+  --color-paper-100: #F6EBCF;
+  --color-paper-200: #E7D9B8;
+  --color-paper-300: #CBBE9E;
+
+  /* ── Signal Red ── */
+  --color-red-500: #EF2B1F;
+  --color-red-600: #C91B15;
+  --color-red-300: #FF6B5E;
+
+  /* ── Signal Yellow ── */
+  --color-yellow-400: #FFC928;
+  --color-yellow-500: #EFAF00;
+  --color-yellow-200: #FFE68A;
+
+  /* ── Electric Blue ── */
+  --color-blue-500: #1677FF;
+  --color-blue-600: #0759C7;
+  --color-blue-300: #63A8FF;
+
+  /* ── Acid Green ── */
+  --color-green-400: #A7E22E;
+  --color-green-500: #7FB414;
+
+  /* ── Hot Pink ── */
+  --color-pink-500: #F43DB6;
+  --color-pink-600: #C51C8B;
+
+  /* ── Font Families ── */
+  --font-display: 'Archivo Black', sans-serif;
+  --font-ui: 'Space Grotesk', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* ── Border Radius ── */
+  --radius-none: 0px;
+  --radius-sm:   2px;
+  --radius-md:   4px;
+  --radius-pill: 999px;
+}
+
+/* ─── SEMANTIC TOKENS & OPERATIONAL VARS ─────────────────────────────────── */
+:root {
+  /* Semantic Colors */
+  --bg-base:              var(--color-ink-950);
+  --bg-surface:           var(--color-paper-50);
+  --bg-surface-dark:      var(--color-ink-900);
+  --bg-muted:             var(--color-paper-100);
+  --text-on-dark:         var(--color-paper-50);
+  --text-secondary-dark:  var(--color-paper-300);
+  --text-on-light:        var(--color-ink-950);
+  --text-secondary-light: var(--color-ink-700);
+  --accent-primary:       var(--color-red-500);
+  --accent-secondary:     var(--color-yellow-400);
+  --accent-tertiary:      var(--color-blue-500);
+  --status-success:       var(--color-green-400);
+  --focus-ring:           var(--color-blue-300);
+  --selection-bg:         var(--color-yellow-400);
+  --selection-text:       var(--color-ink-950);
+
+  /* Border Widths */
+  --bw-thin:    1px;
+  --bw-default: 2px;
+  --bw-strong:  4px;
+  --bw-impact:  6px;
+
+  /* Hard-Offset Shadows — zero blur */
+  --shadow-xs:         2px  2px 0 var(--color-ink-950);
+  --shadow-sm:         4px  4px 0 var(--color-ink-950);
+  --shadow-md:         8px  8px 0 var(--color-ink-950);
+  --shadow-lg:        14px 14px 0 var(--color-ink-950);
+  --shadow-neg:       -6px  6px 0 var(--color-ink-950);
+  --shadow-sm-red:     4px  4px 0 var(--color-red-500);
+  --shadow-md-red:     8px  8px 0 var(--color-red-500);
+  --shadow-sm-yellow:  4px  4px 0 var(--color-yellow-400);
+  --shadow-md-yellow:  8px  8px 0 var(--color-yellow-400);
+  --shadow-lg-yellow: 14px 14px 0 var(--color-yellow-400);
+  --shadow-sm-blue:    4px  4px 0 var(--color-blue-500);
+  --shadow-lg-paper:  14px 14px 0 var(--color-paper-50);
+
+  /* Motion Durations */
+  --dur-instant:  80ms;
+  --dur-quick:   140ms;
+  --dur-std:     240ms;
+  --dur-section: 480ms;
+  --dur-page:    700ms;
+
+  /* Motion Easings */
+  --ease-snappy:    cubic-bezier(0.2,  0.9,  0.2, 1);
+  --ease-overshoot: cubic-bezier(0.18, 1.25, 0.35, 1);
+  --ease-hard-exit: cubic-bezier(0.7,  0,    1,   0.4);
+  --ease-settle:    cubic-bezier(0.22, 1,    0.36, 1);
+}
+
+/* ─── GLOBAL BASE ─────────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--bg-base);
+    color: var(--text-on-dark);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  /* Focus ring: visible for keyboard, hidden for pointer */
+  *:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Intentional underline style — graphic, not browser default */
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* ─── TYPOGRAPHY UTILITY CLASSES ──────────────────────────────────────────── */
+/* Assign the full spec (family + size + weight + line-height + tracking)
+   as a single class. Components apply one class per text role. */
+
+.type-display-mega {
+  font-family: var(--font-display);
+  font-size: 7.5rem;
+  line-height: 0.82;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+.type-display-xl {
+  font-family: var(--font-display);
+  font-size: 5.5rem;
+  line-height: 0.86;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.type-display-lg {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  line-height: 0.9;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.type-display-md {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.type-heading-xl {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.type-heading-lg {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.05;
+  font-weight: 750;
+  letter-spacing: -0.005em;
+}
+.type-heading-md {
+  font-family: var(--font-ui);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.type-heading-sm {
+  font-family: var(--font-ui);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.type-body-lg {
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.type-body-md {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.type-body-sm {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.type-ui-lg {
+  font-family: var(--font-ui);
+  font-size: 1.375rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.type-ui-md {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.type-ui-sm {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.type-caption {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.type-mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+/* Mobile scale reductions */
+@media (max-width: 768px) {
+  .type-display-mega { font-size: 4rem; }
+  .type-display-xl   { font-size: 3.25rem; }
+  .type-display-lg   { font-size: 2.75rem; }
+  .type-display-md   { font-size: 2.25rem; }
+  .type-heading-xl   { font-size: 2rem; }
+  .type-heading-lg   { font-size: 1.75rem; }
+  .type-heading-md   { font-size: 1.375rem; }
+  .type-ui-lg        { font-size: 1.125rem; }
+  .type-ui-md        { font-size: 0.9375rem; }
+  .type-body-lg      { font-size: 1.125rem; }
+}
+
+/* ─── TEXTURE UTILITIES ───────────────────────────────────────────────────── */
+/* Grain — fine noise, 3–8 % opacity, overlay blend. Never on body text. */
+.texture-grain {
+  position: relative;
+  isolation: isolate;
+}
+.texture-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Paper — coarser noise, 8–12 % opacity, multiply blend. Light surfaces only. */
+.texture-paper {
+  position: relative;
+  isolation: isolate;
+}
+.texture-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+  opacity: 0.10;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Halftone — dot pattern for large shapes / image overlays. Never behind body text. */
+.texture-halftone {
+  position: relative;
+  isolation: isolate;
+}
+.texture-halftone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--color-ink-950) 1px, transparent 1px);
+  background-size: 6px 6px;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ─── GRID LAYOUTS ────────────────────────────────────────────────────────── */
+.grid-layout {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 24px;
+  max-width: 1344px;
+  margin-inline: auto;
+  padding-inline: 48px;
+}
+@media (max-width: 1024px) {
+  .grid-layout {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 20px;
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 768px) {
+  .grid-layout {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding-inline: 16px;
+  }
+}
+
+/* ─── ANIMATION KEYFRAMES ─────────────────────────────────────────────────── */
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+@keyframes pulse-edge {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+@keyframes path-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ─── TITLE SCREEN CHOREOGRAPHY ────────────────────────────────────────────── */
+/*
+ * fill-mode: backwards strategy:
+ *   base CSS = final (visible) state.
+ *   keyframe from = hidden / off-screen.
+ *   During delay → from state. After animation → base state.
+ *   reduced motion: animation:none reveals base state instantly.
+ */
+
+@keyframes ts-grain-in {
+  from { opacity: 0; }
+}
+@keyframes ts-shape-slide {
+  from { transform: translateX(112%) skewX(-3deg); }
+}
+@keyframes ts-name-slam {
+  0%   { opacity: 0; transform: rotate(-1.5deg) translateY(-90px); }
+  55%  { opacity: 1; transform: rotate(-1.5deg) translateY(14px); }
+  78%  { transform: rotate(-1.5deg) translateY(-5px); }
+  100% { opacity: 1; transform: rotate(-1.5deg) translateY(0); }
+}
+@keyframes ts-stagger-up {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes ts-press-blink {
+  0%, 78%, 100% { opacity: 1; }
+  88%            { opacity: 0.12; }
+}
+
+/* Grain overlay animates in on the title root */
+.ts-root.texture-grain::after {
+  animation: ts-grain-in 380ms linear 0ms backwards;
+}
+
+/* Impact shape — red rectangle, enters from right */
+.ts-shape-anim {
+  transform: skewX(-3deg);     /* base = final position */
+  animation: ts-shape-slide 480ms var(--ease-hard-exit) 160ms backwards;
+}
+
+/* Name block — overshoot slam */
+.ts-name-anim {
+  opacity: 1;
+  transform: rotate(-1.5deg); /* base = rotated, settled */
+  animation: ts-name-slam 680ms var(--ease-overshoot) 560ms backwards;
+}
+
+/* Role line + separator — stagger step 1 */
+.ts-role-anim {
+  opacity: 1;
+  animation: ts-stagger-up 240ms var(--ease-snappy) 1180ms backwards;
+}
+
+/* Descriptor — stagger step 2 */
+.ts-desc-anim {
+  opacity: 1;
+  animation: ts-stagger-up 240ms var(--ease-snappy) 1360ms backwards;
+}
+
+/* Bottom controls / credits — stagger step 3 */
+.ts-btm-anim {
+  opacity: 1;
+  animation: ts-stagger-up 240ms var(--ease-snappy) 1500ms backwards;
+}
+
+/* Subtle PRESS START blink — added after sequence settles */
+.ts-press-blink {
+  animation: ts-press-blink 2600ms ease 0ms infinite;
+}
+
+/* ── Reduced-motion overrides (applied via .ts-reduced class from useReducedMotion) ── */
+.ts-reduced.ts-root.texture-grain::after { animation: none !important; }
+.ts-reduced .ts-shape-anim              { animation: none !important; }
+.ts-reduced .ts-name-anim               { animation: none !important; transform: rotate(-1.5deg); }
+.ts-reduced .ts-role-anim               { animation: none !important; }
+.ts-reduced .ts-desc-anim               { animation: none !important; }
+.ts-reduced .ts-btm-anim               { animation: none !important; }
+.ts-reduced .ts-press-blink             { animation: none !important; }
+
+/* ─── TITLE SCREEN RESPONSIVE LAYOUT ───────────────────────────────────────── */
+.ts-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 48px 32px;
+}
+.ts-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+@media (max-width: 768px) {
+  .ts-content { padding: 16px 20px 24px; }
+  .ts-bottom-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .ts-content { padding: 12px 16px 20px; }
+}
+
+/* ─── REDUCED MOTION ──────────────────────────────────────────────────────── */
+/* Per spec: replace wipes with 120ms opacity; preserve state feedback. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    transition-timing-function: ease !important;
+  }
+}
+
+/* ─── PORTRAIT EXPANSION TRANSITION (STATUS forward / back) ─────────────── */
+
+/* Forward: ink curtain expands from portrait area (right ~48%) to full screen */
+@keyframes pe-panel-sweep {
+  0%   { transform: skewX(-2deg) translateX(48%); }
+  8%   { transform: skewX(-2deg) translateX(48%); }
+  65%  { transform: skewX(-2deg) translateX(-5%); }
+  82%  { transform: skewX(-2deg) translateX(1%); }
+  100% { transform: skewX(-2deg) translateX(0); }
+}
+
+/* Forward: curtain lifts upward to reveal STATUS */
+@keyframes pe-panel-exit-up {
+  from { transform: skewX(-2deg) translateX(0) translateY(0); }
+  to   { transform: skewX(-2deg) translateX(0) translateY(-110%); }
+}
+
+/* Back: curtain drops from top */
+@keyframes pe-back-drop {
+  from { transform: translateY(-110%); }
+  to   { transform: translateY(0); }
+}
+
+/* Back: curtain exits right */
+@keyframes pe-back-exit {
+  from { transform: translateY(0) skewX(-2deg); }
+  to   { transform: translateX(110%) skewX(-2deg); }
+}
+
+/* STATUS content: heading slam from right */
+@keyframes status-slam {
+  0%   { opacity: 0; transform: translateX(28px); }
+  60%  { opacity: 1; transform: translateX(-5px); }
+  80%  { transform: translateX(1px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* STATUS content: supporting blocks stagger up */
+@keyframes status-stagger-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── RED PANEL COLLISION — FORWARD TRANSITION ────────────────────────────── */
+
+/* Full-screen panel sweeps in from the right (stages 2-3). fill-mode:forwards holds final pos. */
+@keyframes rpc-panel-sweep {
+  0%   { transform: skewX(-3deg) translateX(62%); }
+  10%  { transform: skewX(-3deg) translateX(62%); }
+  68%  { transform: skewX(-3deg) translateX(-8%); }
+  84%  { transform: skewX(-3deg) translateX(1.5%); }
+  100% { transform: skewX(-3deg) translateX(0%); }
+}
+
+/* Impact label snap-in */
+@keyframes rpc-impact-snap {
+  from { opacity: 0; transform: translateX(-4px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Diagonal tear — upper fragment exits upper-right */
+@keyframes rpc-tear-upper {
+  from { transform: skewX(-3deg) translateX(0%) translateY(0%) rotate(0deg); opacity: 1; }
+  to   { transform: skewX(0deg) translateX(120%) translateY(-9%) rotate(1.5deg); opacity: 1; }
+}
+
+/* Diagonal tear — lower fragment exits lower-right */
+@keyframes rpc-tear-lower {
+  from { transform: skewX(-3deg) translateX(0%) translateY(0%) rotate(0deg); opacity: 1; }
+  to   { transform: skewX(0deg) translateX(120%) translateY(9%) rotate(-1.5deg); opacity: 1; }
+}
+
+/* ── TitleScreen recoil — applied from App while transition starts ─────────── */
+.ts-recoiling .ts-name-anim {
+  transform: rotate(-1.5deg) translateX(-18px) !important;
+  transition: transform 140ms var(--ease-hard-exit) !important;
+  animation: none !important;
+}
+.ts-recoiling .ts-role-anim {
+  opacity: 0.45 !important;
+  transform: translateY(4px) !important;
+  transition: opacity 80ms ease, transform 80ms ease !important;
+  animation: none !important;
+}
+.ts-recoiling .ts-desc-anim {
+  opacity: 0.25 !important;
+  transition: opacity 80ms ease !important;
+  animation: none !important;
+}
+.ts-recoiling .ts-btm-anim {
+  opacity: 0.15 !important;
+  transition: opacity 80ms ease !important;
+  animation: none !important;
+}
+.ts-recoiling .ts-shape-anim {
+  transform: skewX(-3deg) translateX(-14px) rotate(-1.5deg) !important;
+  transition: transform 220ms var(--ease-hard-exit) !important;
+  animation: none !important;
+}
+
+/* ─── RED PANEL COLLISION — BACK TRANSITION ──────────────────────────────── */
+
+/* Two diagonal fragments slide in from right to rejoin as full panel */
+@keyframes rpc-back-join {
+  from { transform: translateX(110%); }
+  to   { transform: translateX(0%); }
+}
+
+/* Rejoined panel exits right */
+@keyframes rpc-back-exit {
+  from { transform: skewX(-3deg) translateX(0%); }
+  to   { transform: skewX(-3deg) translateX(110%); }
+}
+
+/* ─── MAIN MENU ENTRANCE ANIMATIONS ─────────────────────────────────────────── */
+
+/* STATUS item — strongest slam */
+@keyframes mm-status-slam {
+  0%   { opacity: 0; transform: translateX(-36px) scale(0.96); }
+  55%  { opacity: 1; transform: translateX(8px) scale(1.04); }
+  80%  { transform: translateX(-2px) scale(1.0); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* Remaining items — lighter cascade enter */
+@keyframes mm-item-enter {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Portrait — overshoot settle from slight offset */
+@keyframes mm-portrait-enter {
+  0%   { opacity: 0; transform: translateX(10px) translateY(6px); }
+  55%  { opacity: 1; transform: translateX(-4px) translateY(-2px); }
+  100% { opacity: 1; transform: translateX(0) translateY(0); }
+}
+
+/* ─── ROLE TRIGGER ANIMATIONS ────────────────────────────────────────────── */
+
+/* DATA EXPLORER — heartbeat (2-pulse) */
+@keyframes role-de-heartbeat {
+  0%, 100% { transform: rotate(-1.5deg) scale(1); }
+  22%       { transform: rotate(-1.5deg) scale(1.04); }
+  44%       { transform: rotate(-1.5deg) scale(0.97); }
+  66%       { transform: rotate(-1.5deg) scale(1.025); }
+  88%       { transform: rotate(-1.5deg) scale(0.99); }
+}
+
+/* DATA EXPLORER — horizontal scan line */
+@keyframes role-de-scan {
+  0%   { transform: translateX(-110%) scaleY(1); opacity: 0.7; }
+  85%  { opacity: 0.7; }
+  100% { transform: translateX(110%) scaleY(1); opacity: 0; }
+}
+
+/* INTERFACE DESIGNER — outer frame expands then snaps */
+@keyframes role-id-frame-out {
+  0%   { outline-offset: 3px; }
+  40%  { outline-offset: 7px; }
+  100% { outline-offset: 3px; }
+}
+
+/* SOFTWARE BUILDER — shadow deepens */
+@keyframes role-sb-deepen {
+  0%   { box-shadow: 5px 5px 0 var(--color-ink-700); }
+  35%  { box-shadow: 7px 7px 0 var(--color-ink-950); }
+  100% { box-shadow: 5px 5px 0 var(--color-ink-700); }
+}
+
+/* ─── ROLE DETAIL DIALOG ANIMATIONS ─────────────────────────────────────── */
+
+@keyframes dialog-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes dialog-backdrop-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes dialog-panel-slam {
+  0%   { opacity: 0; transform: translateX(44px) translateY(-6px) scale(0.94); }
+  58%  { opacity: 1; transform: translateX(-6px) translateY(0) scale(1.025); }
+  78%  { transform: translateX(2px) scale(0.99); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes dialog-panel-exit {
+  0%   { opacity: 1; transform: translateX(0) scale(1); }
+  14%  { transform: translateX(-12px) scale(0.97); }
+  26%  { transform: translateX(-10px) scale(0.97); }
+  100% { opacity: 0; transform: translateX(68px) scale(0.91); }
+}
+
+@keyframes dialog-content-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dialog-chip-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── FOUR-WAY SHARD COLLAPSE ────────────────────────────────────────────── */
+
+@keyframes fws-top-enter {
+  0%   { transform: translateY(-52%); }
+  62%  { transform: translateY(4%); }
+  80%  { transform: translateY(-1%); }
+  100% { transform: translateY(0); }
+}
+@keyframes fws-right-enter {
+  0%   { transform: translateX(52%); }
+  62%  { transform: translateX(-4%); }
+  80%  { transform: translateX(1%); }
+  100% { transform: translateX(0); }
+}
+@keyframes fws-bottom-enter {
+  0%   { transform: translateY(52%); }
+  62%  { transform: translateY(-4%); }
+  80%  { transform: translateY(1%); }
+  100% { transform: translateY(0); }
+}
+@keyframes fws-left-enter {
+  0%   { transform: translateX(-52%); }
+  62%  { transform: translateX(4%); }
+  80%  { transform: translateX(-1%); }
+  100% { transform: translateX(0); }
+}
+@keyframes fws-top-exit {
+  0%   { transform: translateY(0); }
+  18%  { transform: translateY(2%); }
+  100% { transform: translateY(-112%); }
+}
+@keyframes fws-right-exit {
+  0%   { transform: translateX(0); }
+  18%  { transform: translateX(-2%); }
+  100% { transform: translateX(112%); }
+}
+@keyframes fws-bottom-exit {
+  0%   { transform: translateY(0); }
+  18%  { transform: translateY(-2%); }
+  100% { transform: translateY(112%); }
+}
+@keyframes fws-left-exit {
+  0%   { transform: translateX(0); }
+  18%  { transform: translateX(2%); }
+  100% { transform: translateX(-112%); }
+}
+
+/* ─── MAIN MENU DETAIL PANEL ─────────────────────────────────────────────── */
+
+@keyframes mm-detail-enter {
+  0%   { opacity: 0; transform: translateX(24px) scale(0.97); }
+  60%  { opacity: 1; transform: translateX(-4px) scale(1.005); }
+  80%  { transform: translateX(1px) scale(1); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* ─── SCROLLBAR ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-ink-900); }
+::-webkit-scrollbar-thumb { background: var(--color-ink-700); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-paper-300); }

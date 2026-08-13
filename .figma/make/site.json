@@ -1,0 +1,10 @@
+{
+  "description": "Showcases a designer's portfolio with structured navigation and accessible, motion-rich screens highlighting projects and skills for clear user engagement.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
