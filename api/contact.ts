@@ -116,6 +116,35 @@ function buildEmail(payload: ContactPayload, submittedAt: string) {
   }
 }
 
+function stripQuotes(value: string | undefined) {
+  if (!value) return ''
+  const trimmed = value.trim()
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"'))
+    || (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    || (trimmed.startsWith('`') && trimmed.endsWith('`'))
+  ) {
+    return trimmed.slice(1, -1).trim()
+  }
+  return trimmed
+}
+
+function parseFromSetting(rawFrom: string, rawFromName: string) {
+  const cleanedFrom = stripQuotes(rawFrom)
+  const cleanedName = stripQuotes(rawFromName).replace(/[\r\n<>]/g, ' ').trim().slice(0, 80)
+  const angleMatch = cleanedFrom.match(/^(.*?)\s*<([^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)>$/)
+  if (angleMatch) {
+    const embeddedName = angleMatch[1].replace(/["'\r\n<>]/g, ' ').trim().slice(0, 80)
+    const email = angleMatch[2].trim()
+    const name = cleanedName || embeddedName
+    return { email, formatted: name ? `${name} <${email}>` : email }
+  }
+  return {
+    email: cleanedFrom,
+    formatted: cleanedName ? `${cleanedName} <${cleanedFrom}>` : cleanedFrom,
+  }
+}
+
 export async function handleContactRequest(
   request: Request,
   environment: ContactEnvironment = process.env,
@@ -155,15 +184,24 @@ export async function handleContactRequest(
   if (!payload) return jsonResponse({ ok: false, code: 'VALIDATION_ERROR' }, 400)
   if (payload.website) return jsonResponse({ ok: true }, 200)
 
-  const apiKey = environment.RESEND_API_KEY?.trim()
-  const to = environment.CONTACT_TO_EMAIL?.trim()
-  const fromEmail = environment.CONTACT_FROM_EMAIL?.trim()
-  if (!apiKey || !to || !fromEmail || !EMAIL_PATTERN.test(to) || !EMAIL_PATTERN.test(fromEmail)) {
+  const apiKey = stripQuotes(environment.RESEND_API_KEY)
+  const to = stripQuotes(environment.CONTACT_TO_EMAIL)
+  const parsedFrom = parseFromSetting(environment.CONTACT_FROM_EMAIL ?? '', environment.CONTACT_FROM_NAME ?? '')
+  const fromEmail = parsedFrom.email
+  const toValid = Boolean(to && EMAIL_PATTERN.test(to))
+  const fromValid = Boolean(fromEmail && EMAIL_PATTERN.test(fromEmail))
+  if (!apiKey || !toValid || !fromValid) {
+    console.error('[contact] CONTACT_UNAVAILABLE', {
+      hasApiKey: Boolean(apiKey),
+      hasTo: Boolean(to),
+      toValid,
+      hasFrom: Boolean(fromEmail),
+      fromValid,
+    })
     return jsonResponse({ ok: false, code: 'CONTACT_UNAVAILABLE' }, 503)
   }
 
-  const fromName = environment.CONTACT_FROM_NAME?.replace(/[\r\n<>]/g, ' ').trim().slice(0, 80)
-  const from = fromName ? `${fromName} <${fromEmail}>` : fromEmail
+  const from = parsedFrom.formatted
   const email = buildEmail(payload, new Date().toISOString())
 
   let providerResponse: Response
@@ -185,13 +223,20 @@ export async function handleContactRequest(
       }),
     })
   } catch {
+    console.error('[contact] PROVIDER_FETCH_ERROR')
     return jsonResponse({ ok: false, code: 'DELIVERY_FAILED' }, 502)
   }
 
   if (providerResponse.status === 429) {
+    console.warn('[contact] PROVIDER_RATE_LIMITED')
     return jsonResponse({ ok: false, code: 'RATE_LIMITED' }, 429)
   }
   if (!providerResponse.ok) {
+    const errText = await providerResponse.text().catch(() => '')
+    console.error('[contact] PROVIDER_REJECTED', {
+      status: providerResponse.status,
+      detail: errText.slice(0, 300),
+    })
     return jsonResponse({ ok: false, code: 'DELIVERY_FAILED' }, 502)
   }
 
