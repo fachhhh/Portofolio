@@ -60,6 +60,17 @@
   transition: transform 120ms linear, border-color 120ms linear, box-shadow 120ms linear, background-color 120ms linear;
 }
 .save-point-field input { min-height: 52px; padding: 10px 12px; }
+.save-point-field input:-webkit-autofill,
+.save-point-field input:-webkit-autofill:hover,
+.save-point-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-paper-50);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-ink-900) inset, 5px 5px 0 var(--color-ink-700);
+  caret-color: var(--color-paper-50);
+  transition: background-color 9999s ease-in-out 0s;
+}
+.save-point-field input:-webkit-autofill:focus-visible {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-ink-900) inset, 7px 7px 0 var(--color-blue-500);
+}
 .save-point-field textarea { min-height: 190px; padding: 12px; resize: vertical; }
 .save-point-field input:hover:not(:disabled),
 .save-point-field textarea:hover:not(:disabled) { border-color: var(--color-yellow-400); }
