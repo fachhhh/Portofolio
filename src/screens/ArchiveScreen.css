@@ -120,7 +120,9 @@
 .archive-media figcaption { max-width: 62ch; color: #cbbE9e; font-size: 0.625rem; line-height: 1.5; }
 .archive-media small { font-size: 0.5rem; }
 .archive-media--image { min-height: 320px; background: #151216; }
-.archive-media--image img { width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center bottom; }
+.archive-media--image img { width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center; }
+.archive-media--image[data-compact] { min-height: 0; }
+.archive-media--image[data-compact] img { object-fit: cover; object-position: center top; }
 .archive-media--image figcaption { padding: 8px 10px; background: var(--archive-ink); }
 
 .archive-detail__overlay { position: fixed; z-index: 13000; inset: 0; background: rgba(10, 9, 11, 0.82); animation: archive-overlay-in 220ms linear both; }
@@ -139,7 +141,7 @@
 .archive-detail__media-nav button:focus-visible { outline: 3px solid #1677ff; outline-offset: 2px; }
 .archive-detail__layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.75fr); min-height: 480px; }
 .archive-detail__media { min-width: 0; padding: 18px; border-right: 3px solid var(--archive-ink); background: #e7d9b8; }
-.archive-detail__media > .archive-media { min-height: clamp(360px, 54vh, 620px); border: 3px solid var(--archive-ink); box-shadow: 7px 7px 0 #ef2b1f; }
+.archive-detail__media > .archive-media { height: clamp(320px, 50vh, 520px); border: 3px solid var(--archive-ink); box-shadow: 7px 7px 0 #ef2b1f; }
 .archive-detail__media-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 14px; font-size: 0.625rem; text-align: center; }
 .archive-detail__media-nav button { padding: 8px 10px; }
 .archive-detail__media-nav button:last-child { justify-self: stretch; }
@@ -200,6 +202,7 @@
   .archive-record__index { grid-column: 1 / -1; }
   .archive-record .archive-media[data-compact] { aspect-ratio: auto; height: 142px; border-right: 2px solid var(--archive-ink); border-bottom: 0; }
   .archive-record .archive-media--image[data-compact] { min-height: 0; }
+  .archive-record .archive-media--image[data-compact] img { object-fit: contain; object-position: center; background: #151216; }
   .archive-record__copy { align-content: center; }
   .archive-detail__header { align-items: flex-start; padding: 10px; }
   .archive-detail__header h2 { font-size: 1.25rem; }

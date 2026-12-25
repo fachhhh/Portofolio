@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import BackControl from '../components/BackControl'
+import SoundToggle from '../components/SoundToggle'
+import { playSound } from '../lib/sound'
 import ProjectInfoPanel from '../components/quests/ProjectInfoPanel'
 import ProjectDetailView from '../components/quests/ProjectDetailView'
 import ProjectCaseStudyView from '../components/quests/ProjectCaseStudyView'
@@ -97,6 +99,7 @@ export default function QuestsScreen({
 
   const selectProject = useCallback((project: Project, direction: SwapDirection = 'neutral') => {
     if (questMotionRef.current !== 'idle' || project.id === activeProjectId) return
+    playSound('hover')
     setSwapDirection(direction)
     setMotion('swapping-project')
     setActiveProjectId(project.id)
@@ -106,6 +109,7 @@ export default function QuestsScreen({
 
   const changeFilter = useCallback((filter: QuestFilter) => {
     if (questMotionRef.current !== 'idle' || filter === activeFilter) return
+    playSound('select')
     const nextProjects = filter === 'all' ? projects : projects.filter(project => project.category === filter)
     const selectedRemains = nextProjects.some(project => project.id === activeProjectId)
     setActiveFilter(filter)
@@ -119,11 +123,13 @@ export default function QuestsScreen({
 
   const selectScreenshot = useCallback((screenshot: ProjectScreenshot) => {
     if (questMotionRef.current !== 'idle') return
+    playSound('select')
     setActiveScreenshotId(screenshot.id)
   }, [])
 
   const openDetails = useCallback(() => {
     if (questMotionRef.current !== 'idle') return
+    playSound('confirm')
     catalogScrollRef.current = mainRef.current?.scrollTop ?? 0
     previousCatalogFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setSelectedDetailTab('overview')
@@ -140,6 +146,7 @@ export default function QuestsScreen({
 
   const backToCatalog = useCallback(() => {
     if (questMotionRef.current !== 'idle') return
+    playSound('back')
     const fromCaseStudy = questViewMode === 'case-study'
     setMotion(fromCaseStudy ? 'returning-case-study-to-catalog' : 'collapsing-details')
     scheduleMotion(reducedMotion ? 0 : fromCaseStudy ? 170 : 130, () => {
@@ -157,6 +164,7 @@ export default function QuestsScreen({
 
   const openCaseStudy = useCallback(() => {
     if (questMotionRef.current !== 'idle') return
+    playSound('confirm')
     detailScrollRef.current = mainRef.current?.scrollTop ?? 0
     setMotion('unwrapping-case-study')
     scheduleMotion(reducedMotion ? 0 : 250, () => {
@@ -171,6 +179,7 @@ export default function QuestsScreen({
 
   const backToDetails = useCallback(() => {
     if (questMotionRef.current !== 'idle') return
+    playSound('back')
     setMotion('repacking-case-study')
     scheduleMotion(reducedMotion ? 0 : 210, () => {
       setQuestViewMode('details')
@@ -229,9 +238,12 @@ export default function QuestsScreen({
         <header className="quests-header">
         <div className="quests-header-topline">
           <BackControl label="BACK" onBack={exitCatalog} showEscHint />
-          <div className="quests-build-meta" aria-label="Library build 04, 2026">
-            <span>LIBRARY BUILD</span>
-            <strong>04 / 2026</strong>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <SoundToggle compact />
+            <div className="quests-build-meta" aria-label="Library build 09, 2026">
+              <span>LIBRARY BUILD</span>
+              <strong>{String(projects.length).padStart(2, '0')} / 2026</strong>
+            </div>
           </div>
         </div>
         <div className="quests-title-row">
@@ -507,7 +519,8 @@ export default function QuestsScreen({
         .quests-directory-copy { min-width: 0; }
         .quests-directory-title {
           display: block;
-          overflow-wrap: anywhere;
+          overflow-wrap: break-word;
+          word-break: normal;
           font-family: var(--font-ui);
           font-size: 0.75rem;
           font-weight: 700;
@@ -520,7 +533,7 @@ export default function QuestsScreen({
           display: block;
           margin-top: 5px;
           font-family: var(--font-mono);
-          font-size: 0.5rem;
+          font-size: 0.5625rem;
           letter-spacing: 0.04em;
           line-height: 1.35;
           text-transform: uppercase;
@@ -530,7 +543,8 @@ export default function QuestsScreen({
           display: flex;
           justify-content: space-between;
           gap: 8px;
-          color: var(--color-ink-700);
+          color: var(--color-paper-300);
+          opacity: 0.78;
         }
         .quests-directory-marker {
           position: absolute;
@@ -1181,7 +1195,7 @@ export default function QuestsScreen({
         }
         .quests-artifact-stage:focus-visible { outline: 3px solid var(--detail-accent); outline-offset: 5px; }
         .quests-artifact-visual { min-height: 390px; overflow: hidden; border-right: 3px solid var(--color-paper-50); }
-        .quests-artifact-visual > img { width: 100%; height: 100%; object-fit: contain; background: var(--color-paper-100); }
+        .quests-artifact-visual > img { width: 100%; height: 100%; object-fit: contain; background: var(--color-ink-900); }
         .quests-artifact-caption { align-self: end; padding: 30px; }
         .quests-artifact-caption > span {
           color: var(--detail-accent);
@@ -1370,9 +1384,10 @@ export default function QuestsScreen({
           position: absolute;
           top: 18px;
           right: 20px;
-          color: var(--color-ink-700);
+          color: var(--color-paper-300);
+          opacity: 0.78;
           font-family: var(--font-mono);
-          font-size: 0.5rem;
+          font-size: 0.5625rem;
           letter-spacing: 0.08em;
         }
         .case-hero-kicker {
@@ -1386,13 +1401,15 @@ export default function QuestsScreen({
         .case-hero h1 {
           max-width: 760px;
           margin: 16px 0 16px;
-          overflow-wrap: anywhere;
+          overflow-wrap: break-word;
+          word-break: normal;
+          hyphens: none;
           color: var(--color-paper-50);
           font-family: var(--font-display);
-          font-size: 4rem;
+          font-size: clamp(2.1rem, 3.5vw, 3.2rem);
           font-weight: 900;
-          letter-spacing: 0;
-          line-height: 0.88;
+          letter-spacing: -0.01em;
+          line-height: 0.96;
           outline: none;
           text-transform: uppercase;
         }
@@ -1476,7 +1493,7 @@ export default function QuestsScreen({
           line-height: 1.45;
           text-transform: uppercase;
         }
-        .case-metadata-item dt { margin-bottom: 5px; color: var(--color-ink-700); }
+        .case-metadata-item dt { margin-bottom: 5px; color: var(--color-paper-300); opacity: 0.8; }
         .case-metadata-item dd { color: var(--color-paper-50); }
         .case-hero-index {
           position: absolute;
@@ -1675,12 +1692,12 @@ export default function QuestsScreen({
         .case-artifact-plate--right .case-artifact-image { grid-column: 2; }
         .case-artifact-plate--right figcaption { grid-column: 1; grid-row: 1; border-right: 4px solid var(--color-paper-50); border-left: 0; }
         .case-artifact-image { min-height: 460px; overflow: hidden; }
-        .case-artifact-image > img { width: 100%; height: 100%; object-fit: contain; background: var(--color-paper-100); }
+        .case-artifact-image > img { width: 100%; height: 100%; object-fit: contain; background: var(--color-ink-900); }
         .case-artifact-plate figcaption { align-self: stretch; padding: 32px; border-left: 4px solid var(--color-paper-50); }
         .case-artifact-plate figcaption > span { color: var(--case-accent); font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; }
         .case-artifact-plate figcaption h3 { margin: 14px 0 12px; color: var(--color-paper-50); font-family: var(--font-ui); font-size: 1rem; letter-spacing: 0.05em; }
         .case-artifact-plate figcaption p { margin: 0; color: var(--color-paper-300); font-size: 0.875rem; line-height: 1.65; }
-        .case-artifact-plate > i { position: absolute; top: 10px; right: 12px; color: var(--color-ink-700); font-family: var(--font-mono); font-size: 0.5rem; font-style: normal; letter-spacing: 0.08em; }
+        .case-artifact-plate > i { position: absolute; top: 10px; right: 12px; color: var(--color-paper-300); opacity: 0.72; font-family: var(--font-mono); font-size: 0.5625rem; font-style: normal; letter-spacing: 0.08em; }
         .case-manifest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.72fr); border: 3px solid var(--color-paper-50); }
         .case-manifest > dl { margin: 0; }
         .case-manifest > dl .case-manifest-row { min-height: 52px; border-bottom: 1px solid var(--color-ink-700); }
@@ -1912,7 +1929,7 @@ export default function QuestsScreen({
             min-height: 0;
           }
           .case-hero-copy { padding: 42px 34px; }
-          .case-hero h1 { font-size: 3rem; }
+          .case-hero h1 { font-size: clamp(1.85rem, 4.4vw, 2.55rem); }
           .case-hero .quests-package-region { transform: none; margin: 26px 24px 26px 0; animation-name: case-package-forward-tablet; }
           .case-metadata-rail { border-top: 3px solid var(--color-paper-50); border-left: 0; }
           .case-metadata-rail dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -2020,7 +2037,7 @@ export default function QuestsScreen({
           }
           .case-hero-copy { padding: 30px 20px 26px; }
           .case-hero-registration { position: static; margin-bottom: 12px; }
-          .case-hero h1 { font-size: 2.55rem; }
+          .case-hero h1 { font-size: clamp(1.65rem, 6.2vw, 2.15rem); }
           .case-hero-subtitle { font-size: 0.9375rem; }
           .case-hero .quests-package-region { margin: 0; border-right: 0; border-left: 0; }
           .quests-package--case-study { width: min(calc(100% - 64px), 310px); }

@@ -1,4 +1,6 @@
 import BackControl from '../../../../components/BackControl'
+import SoundToggle from '../../../../components/SoundToggle'
+import { playSound } from '../../../../lib/sound'
 
 type JourneyMapHeaderProps = {
   renderLabel: string
@@ -18,10 +20,11 @@ export default function JourneyMapHeader({ renderLabel, cameraPreset, reviewEnab
         <p>EXPERIENCE ARCHIVE // EXPLORE THE SIGNALS</p>
       </div>
       <div className="journey-v2-map__header-actions">
+        <SoundToggle compact />
         {onBack && <BackControl label="BACK" onBack={onBack} showEscHint dataJourneyV2Back />}
         {reviewEnabled && <span className="journey-v2-map__mode" aria-label={`Current render mode: ${renderLabel}`}>{renderLabel}</span>}
         {reviewEnabled && <span className="journey-v2-map__preset" aria-label={`Camera preset: ${cameraPreset}`}>{cameraPreset}</span>}
-        <button type="button" className="journey-v2-map__reset" onClick={onReset} disabled={resetDisabled}>          RESET VIEW
+        <button type="button" className="journey-v2-map__reset" onClick={() => { playSound('select'); onReset() }} disabled={resetDisabled}>          RESET VIEW
         </button>
       </div>
     </header>

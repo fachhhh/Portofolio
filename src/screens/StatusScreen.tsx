@@ -5,6 +5,8 @@ import BackControl from '../components/BackControl'
 import PortraitVisual from '../components/PortraitVisual'
 import MetadataTag from '../components/MetadataTag'
 import RoleDetailDialog from '../components/RoleDetailDialog'
+import SoundToggle from '../components/SoundToggle'
+import { playSound } from '../lib/sound'
 
 /* ─── Content ──────────────────────────────────────────────────────────────── */
 
@@ -15,26 +17,35 @@ const ROLE_LABELS = [
 ] as const
 
 const INTERESTS = [
-  { label: 'Fintech',               accent: 'yellow' as const },
+  { label: 'Fintech & BI',          accent: 'yellow' as const },
   { label: 'Data Visualization',    accent: 'blue'   as const },
   { label: 'Machine Learning',      accent: 'green'  as const },
   { label: 'Computer Vision',       accent: 'green'  as const },
-  { label: 'UI Systems',            accent: 'blue'   as const },
+  { label: 'UI / Design Systems',   accent: 'blue'   as const },
   { label: 'Software Architecture', accent: 'red'    as const },
+  { label: 'EdTech & AI Impact',    accent: 'pink'   as const },
+  { label: 'Game Systems',          accent: 'red'    as const },
 ]
 
 const CURRENT_STATUS_LINES = [
-  'Exploring data, machine learning, and computer vision.',
-  'Building software systems.',
-  'Designing interfaces for real users.',
-  'Open to internships and collaborations.',
+  'Shipping WorthFlow (offline-first Family Financial OS) into Family Beta.',
+  'Benchmarking classical Computer Vision vs Deep Learning & building NBA Biz Lab.',
+  'Crafting expressive UI systems, cloud SaaS, and experimental Godot gameplay.',
+  'Preparing for internships & engineering roles in Indonesia and Japan (FAST OFFER).',
 ]
+
+const LANGUAGES = [
+  { label: 'INDONESIAN', level: 'NATIVE' },
+  { label: 'ENGLISH',    level: 'PROFESSIONAL' },
+  { label: 'JAPANESE',   level: 'ELEMENTARY / FAST OFFER' },
+] as const
 
 const CONTACT_LINKS = [
   { id: 'email',    label: 'Email',     href: 'mailto:fachhhhs.01@gmail.com',              display: 'fachhhhs.01@gmail.com' },
   { id: 'linkedin', label: 'LinkedIn',  href: 'https://www.linkedin.com/in/hadyanfachri/', display: 'hadyanfachri', external: true },
   { id: 'instagram',label: 'Instagram', href: 'https://www.instagram.com/hfachrii/',        display: 'hfachrii',     external: true },
   { id: 'github',   label: 'GitHub',    href: 'https://github.com/fachhhh',                 display: 'fachhhh',      external: true },
+  { id: 'cv',       label: 'Resume / CV', href: '/fachri%27s%20cv.pdf',                     display: 'DOWNLOAD PDF ↓', download: "fachri's cv.pdf" },
 ] as const
 
 /* ─── RoleTrigger ──────────────────────────────────────────────────────────── */
@@ -233,19 +244,22 @@ interface ContactLinkProps {
   href: string
   display: string
   external?: boolean
+  download?: string
 }
 
-function ContactLink({ label, href, display, external = false }: ContactLinkProps) {
+function ContactLink({ label, href, display, external = false, download }: ContactLinkProps) {
   const [hovered, setHovered] = useState(false)
 
   return (
     <a
       href={href}
+      download={download}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
       aria-label={external ? `${label}: ${display} (opens in new tab)` : `${label}: ${display}`}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => { setHovered(true); playSound('hover') }}
       onMouseLeave={() => setHovered(false)}
+      onClick={() => playSound('select')}
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -265,7 +279,8 @@ function ContactLink({ label, href, display, external = false }: ContactLinkProp
           fontSize: '0.5625rem',
           letterSpacing: '0.1em',
           textTransform: 'uppercase',
-          color: hovered ? color.yellow400 : color.ink700,
+          color: hovered ? color.yellow400 : color.paper300,
+          opacity: hovered ? 1 : 0.8,
           transition: transition('color'),
         }}
       >
@@ -312,11 +327,13 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
   }, [onBack, dialogOpen])
 
   const handleRoleOpen = useCallback((id: string) => {
+    playSound('confirm')
     setDialogRoleId(id)
     setDialogOpen(true)
   }, [])
 
   const handleDialogClose = useCallback(() => {
+    playSound('back')
     const idx = ROLE_LABELS.findIndex(r => r.id === dialogRoleId)
     setDialogOpen(false)
     setTimeout(() => {
@@ -393,17 +410,21 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
           }}
         >
           <BackControl label="BACK" onBack={onBack} showEscHint />
-          <span
-            style={{
-              fontFamily: font.mono,
-              fontSize: '0.625rem',
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: color.ink700,
-            }}
-          >
-            01 — STATUS
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <SoundToggle compact />
+            <span
+              style={{
+                fontFamily: font.mono,
+                fontSize: '0.625rem',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: color.paper300,
+                opacity: 0.75,
+              }}
+            >
+              01 — STATUS
+            </span>
+          </div>
         </div>
 
         {/* ════════════════════════════════════════════════════════════════════ */}
@@ -491,10 +512,10 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
                 <span
                   style={{
                     fontFamily: font.mono,
-                    fontSize: '0.5rem',
+                    fontSize: '0.5625rem',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
-                    color: color.ink700,
+                    color: color.yellow400,
                   }}
                 >
                   EDU
@@ -568,10 +589,11 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
               aria-hidden="true"
               style={{
                 fontFamily: font.mono,
-                fontSize: '0.5rem',
+                fontSize: '0.5625rem',
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: color.ink800,
+                color: color.paper300,
+                opacity: 0.68,
                 marginBottom: '10px',
                 textAlign: 'right',
               }}
@@ -639,10 +661,11 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
             <span
               style={{
                 fontFamily: font.mono,
-                fontSize: '0.5625rem',
+                fontSize: '0.625rem',
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                color: color.ink700,
+                color: color.paper300,
+                opacity: 0.78,
               }}
             >
               CURRENTLY WORKING AS
@@ -881,6 +904,44 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
                   />
                 ))}
               </div>
+
+              {/* Languages strip */}
+              <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: `1px solid ${color.ink800}` }}>
+                <div
+                  style={{
+                    fontFamily: font.mono,
+                    fontSize: '0.5625rem',
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: color.yellow400,
+                    marginBottom: '12px',
+                  }}
+                >
+                  LANGUAGES
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {LANGUAGES.map((lang) => (
+                    <div
+                      key={lang.label}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '6px 10px',
+                        border: `1px solid ${color.ink700}`,
+                        background: color.ink900,
+                      }}
+                    >
+                      <span style={{ fontFamily: font.ui, fontSize: '0.75rem', fontWeight: 700, color: color.paper50, letterSpacing: '0.04em' }}>
+                        {lang.label}
+                      </span>
+                      <span style={{ fontFamily: font.mono, fontSize: '0.5625rem', color: color.yellow400 }}>
+                        {lang.level}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </section>
           </div>
 
@@ -952,10 +1013,10 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
             <div
               style={{
                 fontFamily: font.mono,
-                fontSize: '0.5625rem',
+                fontSize: '0.625rem',
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: color.ink700,
+                color: color.yellow400,
                 marginBottom: '20px',
               }}
             >
@@ -970,6 +1031,7 @@ export default function StatusScreen({ onBack, isEntering = false, isLeaving = f
                     href={link.href}
                     display={link.display}
                     external={'external' in link ? (link as { external?: boolean }).external : false}
+                    download={'download' in link ? (link as { download?: string }).download : undefined}
                   />
                 ))}
               </div>

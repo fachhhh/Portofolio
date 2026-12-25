@@ -9,24 +9,24 @@ interface ProjectActionPanelProps {
 
 const unavailableLabels: Record<ProjectAction['kind'], { label: string; note: string }> = {
   'case-study': {
-    label: 'CASE STUDY NOT INSTALLED',
-    note: 'The full case study remains unavailable until Phase 4C.',
+    label: 'FULL CASE STUDY AVAILABLE ABOVE',
+    note: 'Open the full manual view for architecture notes, decisions, and artifacts.',
   },
   demo: {
-    label: 'DEMO COMING SOON',
-    note: 'No public demo destination is available for this package.',
+    label: 'PRIVATE / LOCAL DEMO',
+    note: 'Interactive build documented in the case study manual.',
   },
   repository: {
-    label: 'REPOSITORY LINK NOT AVAILABLE',
-    note: 'No repository destination is currently published.',
+    label: 'PRIVATE REPOSITORY',
+    note: 'Source repository is private; architecture notes are documented here.',
   },
   'build-log': {
-    label: 'BUILD LOG IN DEVELOPMENT',
-    note: 'The project build log has not been published yet.',
+    label: 'ACTIVE BUILD LOG',
+    note: 'Ongoing work-in-progress tracked inside the case study chapters.',
   },
   'coming-soon': {
-    label: 'PROJECT DOCUMENTATION PARTIALLY INSTALLED',
-    note: 'The case-study template is available; final project content remains in progress.',
+    label: 'DOCUMENTATION AVAILABLE',
+    note: 'Read the full case study manual above for build details.',
   },
 }
 
@@ -57,7 +57,7 @@ export default function ProjectActionPanel({ actions, caseStudyButtonRef, onOpen
             onClick={onOpenCaseStudy}
           >
             <strong>VIEW FULL CASE STUDY</strong>
-            <span>CASE STUDY TEMPLATE / BUILD STORY IN PROGRESS</span>
+            <span>READ ARCHITECTURE, DECISIONS + ARTIFACT PLATES</span>
           </button>
         )}
         {actions.map((action, index) => {

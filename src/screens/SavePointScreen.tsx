@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import BackControl from '../components/BackControl'
 import ImpactButton from '../components/ImpactButton'
+import SoundToggle from '../components/SoundToggle'
 import PaperFlight from '../components/save-point/PaperFlight'
+import { playSound } from '../lib/sound'
 import { useReducedMotion } from '../lib/reducedMotion'
 import { createProductionContactDelivery } from '../services/contactDelivery'
 import type { ContactDeliveryService, ContactErrors, ContactField, ContactFormValues, ContactSubmissionState } from '../types/contact'
@@ -139,8 +141,10 @@ export default function SavePointScreen({
         website,
         submissionId: submissionIdRef.current,
       }, controller.signal)
-      if (result.ok) setSubmission({ status: 'success', phase: 'flight', receipt: result.receipt })
-      else {
+      if (result.ok) {
+        playSound('paperFlight')
+        setSubmission({ status: 'success', phase: 'flight', receipt: result.receipt })
+      } else {
         setSubmission({ status: 'failure', message: result.reason })
         operationRef.current = false
       }
@@ -193,7 +197,10 @@ export default function SavePointScreen({
           <h1>SAVE<br />POINT</h1>
         </div>
         <div className="save-point-header__tools">
-          {onBack && <BackControl onBack={() => { if (!screenLocked) onBack() }} />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <SoundToggle compact />
+            {onBack && <BackControl onBack={() => { if (!screenLocked) onBack() }} />}
+          </div>
           <div className="save-point-status" aria-live="polite">
             <span>CONTACT TERMINAL</span>
             <strong>{status}</strong>

@@ -1,4 +1,12 @@
 import hadyanPortrait from '../../../../assets/hadyan-portrait.png'
+import betisGuidebookCover from '../../../../assets/archive/betis-guidebook-cover.webp'
+import betisBanner from '../../../../assets/archive/betis-banner.webp'
+import compfestGamezone from '../../../../assets/archive/compfest-gamezone.webp'
+import compfestEntrance from '../../../../assets/archive/compfest-entrance.webp'
+import bemBooleanCover from '../../../../assets/archive/bem-boolean-cover.webp'
+import bemBooleanSpread from '../../../../assets/archive/bem-boolean-spread.webp'
+import gingerbreadReferences from '../../../../assets/quests/gingerbread-references.webp'
+import saasProducts from '../../../../assets/quests/saas-products.webp'
 import { journeyNextRoute, journeyStations } from '../../../../data/journey'
 import type { JourneyStation } from '../../../../types/journey'
 import type {
@@ -105,13 +113,80 @@ function makeRecordMedia(station: JourneyStation): JourneyMapMedia[] {
     },
   ]
 
-  if (station.id === 'data-systems-interfaces') {
+  if (station.id === 'entering-computer-science') {
+    media[0] = {
+      ...media[0],
+      type: 'screenshot',
+      src: saasProducts,
+      alt: 'Multitenant AWS SaaS built during Computer Science studies',
+      caption: 'ENGINEERING // MULTITENANT AWS SAAS // FASILKOM UI',
+    }
+    media[1] = {
+      ...media[1],
+      type: 'screenshot',
+      src: gingerbreadReferences,
+      alt: 'Computer Vision Gingerbread defect inspection benchmark',
+      caption: 'RESEARCH // COMPUTER VISION BENCHMARK // FASILKOM UI',
+    }
+  } else if (station.id === 'first-visual-responsibility' || station.id === 'leading-visual-direction') {
+    media[0] = {
+      ...media[0],
+      type: 'poster',
+      src: betisGuidebookCover,
+      alt: 'BETIS Fasilkom UI 2025 Guidebook Cover',
+      caption: 'VISUAL SYSTEM // BETIS 2025 STAFF GUIDEBOOK',
+    }
+    media[1] = {
+      ...media[1],
+      type: 'poster',
+      src: betisBanner,
+      alt: 'BETIS Welcoming Staff illustrated banner',
+      caption: 'CAMPAIGN ART // BETIS WELCOMING STAFF BANNER',
+    }
+  } else if (station.id === 'building-event-worlds') {
+    media[0] = {
+      ...media[0],
+      type: 'poster',
+      src: compfestGamezone,
+      alt: 'COMPFEST Gamezone spatial signage',
+      caption: 'SPATIAL SIGNAGE // COMPFEST GAMEZONE',
+    }
+    media[1] = {
+      ...media[1],
+      type: 'poster',
+      src: compfestEntrance,
+      alt: 'COMPFEST Entrance wayfinding signage',
+      caption: 'WAYFINDING // COMPFEST ENTRANCE',
+    }
+  } else if (station.id === 'media-operations') {
+    media[0] = {
+      ...media[0],
+      type: 'poster',
+      src: bemBooleanCover,
+      alt: 'BEM Fasilkom UI Boolean 37 Magazine Cover',
+      caption: 'EDITORIAL // BOOLEAN 37 COVER (#ITsDataPunkManifest)',
+    }
+    media[1] = {
+      ...media[1],
+      type: 'document',
+      src: bemBooleanSpread,
+      alt: 'Boolean 37 Editor-in-Chief credits spread',
+      caption: 'CREDITS // CO-EDITOR-IN-CHIEF & COVER DESIGNER',
+    }
+  } else if (station.id === 'data-systems-interfaces') {
     media[0] = {
       ...media[0],
       type: 'photo',
       src: hadyanPortrait,
       alt: 'Hadyan Fachri portrait',
-      caption: 'IDENTITY // HADYAN FACHRI // CURRENT EXPLORATION',
+      caption: 'IDENTITY // HADYAN FACHRI // DATA, SYSTEMS + INTERFACES',
+    }
+    media[1] = {
+      ...media[1],
+      type: 'screenshot',
+      src: gingerbreadReferences,
+      alt: 'Gingerbread Computer Vision reference benchmark',
+      caption: 'APPLIED CV // GINGERBREAD DEFECT INSPECTION',
     }
   }
 
@@ -161,12 +236,12 @@ const nextRouteEntry: JourneyMapEntry = {
   shortTitle: 'NEXT ROUTE',
   category: 'exploration',
   status: 'locked',
-  period: 'NOT SCHEDULED',
+  period: 'OPEN HORIZON',
   role: journeyNextRoute.subtitle,
   teaser: journeyNextRoute.summary[0],
   description: journeyNextRoute.summary,
-  highlights: [journeyNextRoute.subtitle],
-  tags: ['OPEN FUTURE', 'NO SPECULATION'],
+  highlights: journeyNextRoute.interests,
+  tags: ['INTERNSHIPS', 'GLOBAL + JAPAN TRACK'],
   districtId: 'unmapped-edge',
   mapPosition: { x: 7.1, z: -4.2, elevation: 0.66 },
   media: [],

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { color, font, shadow, transition } from '../lib/tokens'
+import { color, font, transition } from '../lib/tokens'
+import { playSound } from '../lib/sound'
 
 export type MenuItemState = 'default' | 'hover' | 'focused' | 'selected' | 'pressed' | 'disabled'
 
@@ -41,25 +42,21 @@ export default function MenuItem({
   const isPressed = !isDisabled && !isSelected && (
     forceState === 'pressed' || (forceState === undefined && isPointerDown)
   )
-  const isActive   = isHover || isFocused
+  const isActive = isHover || isFocused
 
-  const labelColor = isSelected  ? color.yellow400
-    : isDisabled                 ? color.ink700
-    : isActive                   ? color.paper50
+  const labelColor = isSelected ? color.ink950
+    : isDisabled ? color.ink700
+    : isActive ? color.paper50
     : color.paper300
 
-  const boxShadow = isSelected ? shadow.mdRed
-    : isActive                  ? shadow.smYellow
-    : 'none'
+  const subtitleColor = isSelected ? color.ink900
+    : isDisabled ? color.ink700
+    : color.paper300
 
-  const translateX = isActive || isSelected ? 4 : 0
+  const translateX = isSelected ? 10 : isActive ? 5 : 0
   const transform = isPressed
-    ? `translate(4px, 3px)`
+    ? 'translate(4px, 3px)'
     : `translateX(${translateX}px)`
-
-  /* The left accent bar — visible only when selected or active */
-  const accentOpacity = isSelected ? 1 : isActive ? 0.5 : 0
-  const accentColor   = isSelected ? color.red500 : color.yellow400
 
   return (
     <button
@@ -68,9 +65,13 @@ export default function MenuItem({
       aria-disabled={isDisabled}
       aria-pressed={isSelected}
       aria-current={ariaCurrent}
-      onClick={onClick}
+      onClick={() => {
+        if (!isDisabled) playSound('select')
+        onClick?.()
+      }}
       onMouseEnter={() => {
         setIsHovered(true)
+        if (!isDisabled && !isSelected) playSound('hover')
         onMouseEnter?.()
       }}
       onMouseLeave={() => {
@@ -89,53 +90,86 @@ export default function MenuItem({
       onPointerUp={() => setIsPointerDown(false)}
       onPointerCancel={() => setIsPointerDown(false)}
       style={{
-        /* Layout */
         display: 'flex',
         alignItems: 'center',
         gap: '12px',
         width: '100%',
-        minHeight: '44px',
-        padding: '12px 16px 12px 0',
+        minHeight: '50px',
+        padding: '12px 18px 12px 4px',
         textAlign: 'left',
-        /* Visuals */
         background: 'transparent',
         border: 'none',
         cursor: isDisabled ? 'not-allowed' : 'pointer',
-        boxShadow,
-        /* Motion */
         transform,
-        transition: transition('transform, box-shadow', 'var(--dur-quick)', 'var(--ease-snappy)'),
-        /* Focus ring handled by CSS :focus-visible */
+        transition: transition('transform', 'var(--dur-quick)', 'var(--ease-overshoot)'),
         outline: isFocused ? `2px solid ${color.blue300}` : undefined,
         outlineOffset: isFocused ? '2px' : undefined,
         position: 'relative',
+        isolation: 'isolate',
       }}
     >
+      {/* Persona-style kinetic skewed highlight plate behind selected/active row */}
+      {isSelected && (
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: '2px 4px 2px 0',
+            background: color.yellow400,
+            border: `2px solid ${color.ink950}`,
+            boxShadow: `6px 6px 0 ${color.red500}`,
+            transform: 'skewX(-10deg) rotate(-0.8deg)',
+            transformOrigin: 'left center',
+            animation: 'persona-slash-enter 190ms var(--ease-overshoot) both',
+            zIndex: -1,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+
+      {!isSelected && isActive && (
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: '4px 12px 4px 0',
+            background: color.ink900,
+            borderLeft: `4px solid ${color.yellow400}`,
+            boxShadow: `4px 4px 0 ${color.ink800}`,
+            transform: 'skewX(-8deg)',
+            zIndex: -1,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+
       {/* Left accent bar */}
       <span
         aria-hidden="true"
         style={{
           display: 'block',
-          width: '4px',
-          minWidth: '4px',
-          height: isSelected ? '100%' : '24px',
-          background: accentColor,
-          opacity: accentOpacity,
+          width: '5px',
+          minWidth: '5px',
+          height: isSelected ? '100%' : '22px',
+          background: isSelected ? color.red500 : isActive ? color.yellow400 : 'transparent',
+          transform: isSelected ? 'skewX(-10deg)' : 'none',
           transition: transition('opacity, background, height'),
           borderRadius: '0',
           alignSelf: 'stretch',
         }}
       />
 
-      {/* Leading marker (▶) */}
+      {/* Leading marker (▶) with subtle Persona bob */}
       <span
         aria-hidden="true"
         style={{
+          display: 'inline-block',
           fontFamily: font.mono,
-          fontSize: '10px',
-          color: isSelected ? color.yellow400 : 'transparent',
+          fontSize: '11px',
+          color: isSelected ? color.red500 : isActive ? color.yellow400 : 'transparent',
           minWidth: '12px',
           lineHeight: 1,
+          animation: isSelected ? 'persona-cursor-bob 900ms var(--ease-snappy) infinite' : undefined,
           transition: transition('color'),
           userSelect: 'none',
         }}
@@ -149,8 +183,9 @@ export default function MenuItem({
           style={{
             fontFamily: font.mono,
             fontSize: '0.75rem',
-            letterSpacing: '0.03em',
-            color: isDisabled ? color.ink700 : color.paper300,
+            fontWeight: isSelected ? 700 : 500,
+            letterSpacing: '0.04em',
+            color: isSelected ? color.red600 : isDisabled ? color.ink700 : color.paper300,
             minWidth: '28px',
             flexShrink: 0,
             userSelect: 'none',
@@ -165,14 +200,14 @@ export default function MenuItem({
         <span
           style={{
             display: 'block',
-            fontFamily: font.ui,
-            fontSize: isSelected ? '1.375rem' : '1rem',
-            fontWeight: 700,
-            letterSpacing: isSelected ? '0.02em' : '0.04em',
+            fontFamily: isSelected ? font.display : font.ui,
+            fontSize: isSelected ? '1.45rem' : '1.02rem',
+            fontWeight: isSelected ? 900 : 700,
+            letterSpacing: isSelected ? '-0.01em' : '0.04em',
             lineHeight: 1,
             textTransform: 'uppercase',
             color: labelColor,
-            transition: transition('color, font-size'),
+            transition: transition('color, font-size', '120ms'),
           }}
         >
           {label}
@@ -182,14 +217,14 @@ export default function MenuItem({
           <span
             style={{
               display: 'block',
-              fontFamily: font.body,
-              fontSize: '0.75rem',
+              fontFamily: font.mono,
+              fontSize: '0.6875rem',
               lineHeight: 1.35,
-              color: isDisabled ? color.ink700 : color.paper300,
-              marginTop: '3px',
-              textTransform: 'none',
-              letterSpacing: '0',
-              fontWeight: 400,
+              color: subtitleColor,
+              marginTop: '4px',
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              fontWeight: isSelected ? 600 : 400,
             }}
           >
             {subtitle}
@@ -205,8 +240,9 @@ export default function MenuItem({
             fontSize: '0.625rem',
             letterSpacing: '0.06em',
             textTransform: 'uppercase',
-            color: color.green400,
-            border: `1px solid ${color.green400}`,
+            color: isSelected ? color.ink950 : color.green400,
+            background: isSelected ? color.paper50 : 'transparent',
+            border: `1px solid ${isSelected ? color.ink950 : color.green400}`,
             padding: '2px 6px',
             borderRadius: '0',
             flexShrink: 0,

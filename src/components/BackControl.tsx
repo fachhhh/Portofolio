@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { color, font, transition } from '../lib/tokens'
+import { playSound } from '../lib/sound'
 
 interface BackControlProps {
   label?: string
@@ -27,7 +28,7 @@ export default function BackControl({
       type="button"
       onClick={onBack}
       data-journey-v2-back={dataJourneyV2Back ? 'true' : undefined}
-      onMouseEnter={() => setActive(true)}
+      onMouseEnter={() => { setActive(true); playSound('hover') }}
       onMouseLeave={() => setActive(false)}
       onFocus={()    => setActive(true)}
       onBlur={()     => setActive(false)}
@@ -82,9 +83,9 @@ export default function BackControl({
             fontFamily: font.mono,
             fontSize: '0.625rem',
             letterSpacing: '0.04em',
-            color: color.ink700,
+            color: onLight ? color.ink700 : color.paper300,
             marginLeft: '4px',
-            opacity: active ? 1 : 0.6,
+            opacity: active ? 1 : 0.78,
             transition: transition('opacity'),
           }}
         >

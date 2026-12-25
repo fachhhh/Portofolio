@@ -27,6 +27,11 @@ export default function ArchiveRecordDetail({
   onRestoreFocus,
 }: ArchiveRecordDetailProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0, behavior: 'auto' })
+  }, [mediaIndex, record?.id])
 
   useEffect(() => {
     if (!open) return
@@ -41,6 +46,7 @@ export default function ArchiveRecordDetail({
         <Dialog.Overlay className="archive-detail__overlay" />
         {record && (
           <Dialog.Content
+            ref={contentRef}
             className="archive-detail"
             aria-describedby="archive-record-description"
             onOpenAutoFocus={(event) => {

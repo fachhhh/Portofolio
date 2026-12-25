@@ -26,8 +26,8 @@ export default function ProjectPackageVisual({ project, screenshot, reducedMotio
       >
         <div className="quests-package-spine" aria-hidden="true">{project.index} / {project.versionLabel}</div>
         <div className="quests-package-cover">
-          {project.coverSrc ? (
-            <img src={project.coverSrc} alt={project.coverAlt} />
+          {(screenshot.src ?? project.coverSrc) ? (
+            <img src={screenshot.src ?? project.coverSrc} alt={screenshot.src ? screenshot.alt : project.coverAlt} />
           ) : (
             <ProjectPlaceholderArtwork project={project} screenshot={screenshot} />
           )}

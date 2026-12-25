@@ -10,10 +10,10 @@ export const JOURNEY_MAP_BOARD = { width: 20, depth: 14, elevation: 0.2 } as con
 export const JOURNEY_MAP_DPR: [number, number] = [1, 1.5]
 
 export const journeyMapCameraPresets: Record<JourneyMapCameraPresetId, JourneyMapCameraPreset> = {
-  desktop: { id: 'desktop', position: [13, 17, 18], target: [0, 0, 0], zoom: 47, minZoom: 34, maxZoom: 76, xBounds: [-3.2, 3.2], zBounds: [-2.1, 2.1], markerScale: 1 },
-  tablet: { id: 'tablet', position: [13.2, 17, 18], target: [0.2, 0, 0], zoom: 39, minZoom: 30, maxZoom: 68, xBounds: [-3.8, 3.8], zBounds: [-2.7, 2.7], markerScale: 1.08 },
-  mobile: { id: 'mobile', position: [13.9, 17, 18], target: [0.9, 0, 0], zoom: 20, minZoom: 19, maxZoom: 58, xBounds: [-4.8, 4.8], zBounds: [-3.5, 3.5], markerScale: 1.18 },
-  zoomed: { id: 'zoomed', position: [13, 17, 18], target: [0, 0, 0], zoom: 30, minZoom: 25, maxZoom: 55, xBounds: [-5, 5], zBounds: [-3.8, 3.8], markerScale: 1.18 },
+  desktop: { id: 'desktop', position: [13, 17, 18], target: [-0.25, 0, -0.45], zoom: 40, minZoom: 30, maxZoom: 76, xBounds: [-3.2, 3.2], zBounds: [-2.1, 2.1], markerScale: 1 },
+  tablet: { id: 'tablet', position: [13.2, 17, 18], target: [0.1, 0, -0.35], zoom: 35, minZoom: 28, maxZoom: 68, xBounds: [-3.8, 3.8], zBounds: [-2.7, 2.7], markerScale: 1.08 },
+  mobile: { id: 'mobile', position: [13.9, 17, 18], target: [0.8, 0, -0.25], zoom: 19, minZoom: 18, maxZoom: 58, xBounds: [-4.8, 4.8], zBounds: [-3.5, 3.5], markerScale: 1.18 },
+  zoomed: { id: 'zoomed', position: [13, 17, 18], target: [-0.2, 0, -0.4], zoom: 28, minZoom: 24, maxZoom: 55, xBounds: [-5, 5], zBounds: [-3.8, 3.8], markerScale: 1.18 },
 }
 
 export function getJourneyMapCameraPreset(width: number, zoomedLayout: boolean) {

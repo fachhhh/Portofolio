@@ -3,6 +3,8 @@ import SkillNode, { type SkillBranch, type SkillNodeState } from '../components/
 import { ConnectorLayer } from '../components/SkillConnector'
 import SkillDetailPanel from '../components/SkillDetailPanel'
 import BackControl from '../components/BackControl'
+import SoundToggle from '../components/SoundToggle'
+import { playSound } from '../lib/sound'
 import { skillById, skills, skillsByDomain, type SkillDomain, type SkillRecord } from '../data/skills'
 import { useReducedMotion } from '../lib/reducedMotion'
 import './SkillMapScreen.css'
@@ -156,6 +158,7 @@ export default function SkillMapScreen({
 
   const selectSkill = useCallback((id: string) => {
     if (interactionLocked) return
+    playSound('select')
     setSelectedId(id)
     setTraceKey((value) => value + 1)
   }, [interactionLocked])
@@ -199,7 +202,10 @@ export default function SkillMapScreen({
           <h1 id="skill-map-title" ref={titleRef} tabIndex={-1}>TOOLS, SYSTEMS<br />+ PRACTICE</h1>
         </div>
         <div className="skill-map-screen__masthead-tools">
-          {onBack && <BackControl onBack={onBack} />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <SoundToggle compact />
+            {onBack && <BackControl onBack={onBack} />}
+          </div>
           <div className="skill-map-screen__legend" aria-label="Skill status legend">
             {(['CORE', 'APPLIED', 'WORKING', 'EXPLORING'] as const).map((status) => <span key={status}><i data-status={status} />{status}</span>)}
           </div>
@@ -212,9 +218,9 @@ export default function SkillMapScreen({
           <DomainMap key={domain.id} domain={domain} selectedId={selectedId} interactionId={interactionId} reducedMotion={reducedMotion} onInteraction={(id) => { if (!interactionLocked) setInteractionId(id) }} onSelect={selectSkill} onNavigate={navigate} registerRef={(id, element) => { if (element) desktopNodeRefs.current.set(id, element); else desktopNodeRefs.current.delete(id) }} />
         ))}
         <svg className="skill-map-cross-bridge" data-active={bridgeActive || undefined} viewBox="0 0 1200 550" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M200 54 H460 V195" />
-          <path d="M200 54 H550 V270" />
-          <text x="300" y="44">PYTHON / BACKEND BRIDGE</text>
+          <path d="M195 54 H462 V182" />
+          <path d="M195 54 H582 V222" />
+          <text x="290" y="42">PYTHON / BACKEND BRIDGE</text>
         </svg>
       </div>
 
@@ -234,8 +240,23 @@ export default function SkillMapScreen({
       </div>
 
       <section className="skill-map-screen__detail" key={`${selected.id}-${traceKey}`}>
-        <div className="skill-map-screen__detail-label">SELECTED SKILL / {selected.id.toUpperCase()}</div>
-        <SkillDetailPanel skill={selected.name} category={selected.domain} status={selected.status} skillType={selected.type} description={selected.description} evidence={selected.seenIn.length > 0 ? 'Demonstrated in the portfolio work listed here.' : selected.status === 'EXPLORING' ? 'Current repository evidence supports an exploration claim only.' : 'Current portfolio copy identifies this as part of active practice.'} relatedProjects={selected.seenIn} relatedSkills={selected.related.map((id) => skillById.get(id)?.name).filter((name): name is string => Boolean(name))} subskills={[]} layout="wide" />
+        <div className="skill-map-screen__detail-label">SELECTED SKILL / {selected.name.toUpperCase()}</div>
+        <SkillDetailPanel
+          skill={selected.name}
+          category={selected.domain}
+          status={selected.status}
+          skillType={selected.type}
+          description={selected.description}
+          evidence={
+            selected.seenIn.length > 0
+              ? `Verified across ${selected.seenIn.length} ${selected.seenIn.length === 1 ? 'project' : 'projects'} (${selected.status} tier).`
+              : `Active exploration track (${selected.status} tier).`
+          }
+          relatedProjects={selected.seenIn}
+          relatedSkills={selected.related.map((id) => skillById.get(id)?.name).filter((name): name is string => Boolean(name))}
+          subskills={[]}
+          layout="wide"
+        />
       </section>
     </main>
   )

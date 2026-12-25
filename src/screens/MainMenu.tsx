@@ -5,6 +5,12 @@ import MenuItem from '../components/MenuItem'
 import BackControl from '../components/BackControl'
 import MetadataTag from '../components/MetadataTag'
 import PortraitVisual from '../components/PortraitVisual'
+import SoundToggle from '../components/SoundToggle'
+import { playSound } from '../lib/sound'
+import { projects } from '../data/projects'
+import { skills } from '../data/skills'
+import { archiveRecords } from '../data/archive'
+import { journeyStations } from '../data/journey'
 import type { QuestPackageTransitionPhase } from '../components/QuestPackageTransition'
 import type { SkillMatrixTransitionPhase } from '../components/SkillMatrixTransition'
 import type { ArchiveCatalogTransitionPhase } from '../components/ArchiveCatalogTransition'
@@ -23,12 +29,20 @@ export type MenuId = typeof MENU_ITEMS[number]['id']
 export type MenuPreviewMode = 'visual' | 'detail'
 
 const MENU_DESCRIPTIONS: Record<MenuId, string> = {
-  status: "Who I am, what I'm exploring, and how I work across data, systems, and interfaces.",
-  quests: 'Selected projects, experiments, and the decisions behind them.',
-  journey: 'The experiences, teams, and milestones that shaped my work.',
-  'skill-map': "Tools, capabilities, and the paths I'm still exploring.",
-  archive: 'Visual studies, unfinished ideas, notes, and creative experiments.',
-  'save-point': 'Contact details, professional links, and ways to reach me.',
+  status: "Who I am, my core roles across data, systems, and interfaces, languages, and current availability.",
+  quests: `${String(projects.length).padStart(2, '0')} real shipped projects, benchmarks, and engineering case studies—from WorthFlow & Rangkul to Computer Vision and AWS SaaS.`,
+  journey: `An interactive 3D city mapping ${String(journeyStations.length).padStart(2, '0')} chronological stations across campus, creative leadership, and software engineering.`,
+  'skill-map': `A tactical ${skills.length}-node ability matrix spanning Data/CV, Full-Stack Software, and Creative Design Systems with real project links.`,
+  archive: `${archiveRecords.length} curated visual artifacts, organizational designs (BETIS, COMPFEST, Boolean 37), and technical experiments.`,
+  'save-point': 'Direct contact terminal, downloadable CV, GitHub, and LinkedIn to start a conversation.',
+}
+
+const MENU_TELEMETRY: Record<Exclude<MenuId, 'status'>, { code: string; badge: string; accent: string }> = {
+  quests: { code: '02 // CATALOG', badge: `${String(projects.length).padStart(2, '0')} QUESTS LOADED`, accent: color.yellow400 },
+  journey: { code: '03 // 3D CITY', badge: `${String(journeyStations.length).padStart(2, '0')} STATIONS MAPPED`, accent: color.green400 },
+  'skill-map': { code: '04 // MATRIX', badge: `${skills.length} VERIFIED NODES`, accent: color.blue500 },
+  archive: { code: '05 // VAULT', badge: `${archiveRecords.length} CURATED PLATES`, accent: color.red500 },
+  'save-point': { code: '06 // TERMINAL', badge: 'DIRECT LINE + CV', accent: color.yellow400 },
 }
 
 interface MainMenuProps {
@@ -58,30 +72,37 @@ interface VisualPreviewProps {
 }
 
 function PlaceholderVisual({ id }: { id: Exclude<MenuId, 'status'> }) {
+  const meta = MENU_TELEMETRY[id]
   const frame = {
     position: 'relative' as const,
     width: '100%',
     height: '100%',
     border: `4px solid ${color.paper50}`,
-    boxShadow: `8px 8px 0 ${color.ink950}`,
+    boxShadow: `10px 10px 0 ${color.red500}`,
     overflow: 'hidden' as const,
     background: color.ink900,
+    animation: 'persona-card-flip 220ms var(--ease-overshoot) both',
   }
   const paper = { position: 'absolute' as const, border: `3px solid ${color.ink950}`, background: color.paper100 }
 
   return (
-    <div style={frame} aria-hidden="true">
+    <div key={id} style={frame} aria-hidden="true">
+      {/* Top Persona dossier strip */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: color.ink950, borderBottom: `2px solid ${color.paper50}`, fontFamily: font.mono, fontSize: '0.5625rem', letterSpacing: '0.1em', color: color.paper300 }}>
+        <span>{meta.code}</span>
+        <span style={{ color: meta.accent, fontWeight: 700 }}>★ LIVE</span>
+      </div>
       {id === 'quests' && (
         <>
-          <div style={{ ...paper, inset: '12% 38% 48% 10%', transform: 'rotate(-3deg)', background: color.yellow400 }} />
-          <div style={{ ...paper, inset: '33% 8% 18% 42%', transform: 'rotate(2deg)', background: color.paper50 }} />
-          <div style={{ ...paper, inset: '62% 48% 8% 16%', transform: 'rotate(1deg)', background: color.red500 }} />
+          <div style={{ ...paper, inset: '18% 36% 42% 10%', transform: 'rotate(-3deg)', background: color.yellow400 }} />
+          <div style={{ ...paper, inset: '36% 8% 20% 40%', transform: 'rotate(2deg)', background: color.paper50 }} />
+          <div style={{ ...paper, inset: '62% 46% 12% 14%', transform: 'rotate(1deg)', background: color.red500 }} />
         </>
       )}
       {id === 'journey' && (
         <>
-          <div style={{ position: 'absolute', left: '28%', top: '10%', bottom: '10%', width: '4px', background: color.yellow400 }} />
-          {[18, 39, 61, 82].map((top, index) => (
+          <div style={{ position: 'absolute', left: '28%', top: '16%', bottom: '18%', width: '4px', background: color.yellow400 }} />
+          {[24, 42, 60, 76].map((top, index) => (
             <div key={top} style={{ position: 'absolute', top: `${top}%`, left: 'calc(28% - 8px)', right: '12%', display: 'flex', alignItems: 'center', gap: '16px' }}>
               <span style={{ width: '20px', height: '20px', background: index === 0 ? color.red500 : color.ink950, border: `3px solid ${color.yellow400}`, flexShrink: 0 }} />
               <span style={{ height: '10px', flex: 1, background: index % 2 ? color.paper300 : color.paper50 }} />
@@ -91,28 +112,33 @@ function PlaceholderVisual({ id }: { id: Exclude<MenuId, 'status'> }) {
       )}
       {id === 'skill-map' && (
         <>
-          <div style={{ position: 'absolute', left: '50%', top: '50%', width: '4px', height: '56%', background: color.paper300, transform: 'translate(-50%, -50%) rotate(45deg)' }} />
-          <div style={{ position: 'absolute', left: '50%', top: '50%', width: '4px', height: '56%', background: color.paper300, transform: 'translate(-50%, -50%) rotate(-45deg)' }} />
-          {[[50, 50], [25, 25], [75, 25], [25, 75], [75, 75]].map(([left, top], index) => (
+          <div style={{ position: 'absolute', left: '50%', top: '50%', width: '4px', height: '52%', background: color.paper300, transform: 'translate(-50%, -50%) rotate(45deg)' }} />
+          <div style={{ position: 'absolute', left: '50%', top: '50%', width: '4px', height: '52%', background: color.paper300, transform: 'translate(-50%, -50%) rotate(-45deg)' }} />
+          {[[50, 50], [26, 28], [74, 28], [26, 72], [74, 72]].map(([left, top], index) => (
             <span key={`${left}-${top}`} style={{ position: 'absolute', left: `${left}%`, top: `${top}%`, width: index === 0 ? '64px' : '42px', height: index === 0 ? '64px' : '42px', background: index === 0 ? color.yellow400 : color.ink950, border: `4px solid ${index === 0 ? color.ink950 : color.blue300}`, clipPath: 'polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0 50%)', transform: 'translate(-50%, -50%)' }} />
           ))}
         </>
       )}
       {id === 'archive' && (
         <>
-          <div style={{ ...paper, inset: '10% 23% 42% 13%', transform: 'rotate(-4deg)' }} />
-          <div style={{ ...paper, inset: '30% 10% 15% 36%', transform: 'rotate(3deg)', background: color.yellow400 }} />
-          <div style={{ position: 'absolute', left: '22%', top: '23%', width: '42%', height: '5px', background: color.ink950, transform: 'rotate(-4deg)' }} />
-          <div style={{ position: 'absolute', left: '20%', top: '31%', width: '30%', height: '5px', background: color.red500, transform: 'rotate(-4deg)' }} />
+          <div style={{ ...paper, inset: '18% 23% 38% 13%', transform: 'rotate(-4deg)' }} />
+          <div style={{ ...paper, inset: '36% 10% 18% 36%', transform: 'rotate(3deg)', background: color.yellow400 }} />
+          <div style={{ position: 'absolute', left: '22%', top: '29%', width: '42%', height: '5px', background: color.ink950, transform: 'rotate(-4deg)' }} />
+          <div style={{ position: 'absolute', left: '20%', top: '37%', width: '30%', height: '5px', background: color.red500, transform: 'rotate(-4deg)' }} />
         </>
       )}
       {id === 'save-point' && (
         <>
-          <div style={{ ...paper, inset: '22% 12% 24% 12%', background: color.yellow400 }} />
-          <div style={{ position: 'absolute', left: '12%', right: '12%', top: '22%', height: '38%', clipPath: 'polygon(0 0, 50% 78%, 100% 0, 100% 14%, 50% 92%, 0 14%)', background: color.ink950 }} />
-          <div style={{ position: 'absolute', left: '28%', right: '28%', bottom: '12%', height: '6px', background: color.red500 }} />
+          <div style={{ ...paper, inset: '26% 12% 24% 12%', background: color.yellow400 }} />
+          <div style={{ position: 'absolute', left: '12%', right: '12%', top: '26%', height: '36%', clipPath: 'polygon(0 0, 50% 78%, 100% 0, 100% 14%, 50% 92%, 0 14%)', background: color.ink950 }} />
+          <div style={{ position: 'absolute', left: '28%', right: '28%', bottom: '16%', height: '6px', background: color.red500 }} />
         </>
       )}
+      {/* Bottom Persona slanted status stamp */}
+      <div style={{ position: 'absolute', bottom: '14px', left: '14px', right: '14px', zIndex: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 12px', background: color.ink950, border: `2px solid ${meta.accent}`, boxShadow: `4px 4px 0 ${meta.accent}`, transform: 'skewX(-6deg)' }}>
+        <span style={{ fontFamily: font.mono, fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.08em', color: color.paper50, transform: 'skewX(6deg)' }}>{meta.badge}</span>
+        <span style={{ fontFamily: font.mono, fontSize: '0.5625rem', color: meta.accent, transform: 'skewX(6deg)' }}>SELECT ▶</span>
+      </div>
     </div>
   )
 }
@@ -229,6 +255,7 @@ export default function MainMenu({
       case 'ArrowDown': {
         event.preventDefault()
         const next = (selectedIndex + 1) % MENU_ITEMS.length
+        playSound('hover')
         selectVisual(MENU_ITEMS[next].id, true)
         focusItem(next)
         break
@@ -236,18 +263,21 @@ export default function MainMenu({
       case 'ArrowUp': {
         event.preventDefault()
         const previous = (selectedIndex - 1 + MENU_ITEMS.length) % MENU_ITEMS.length
+        playSound('hover')
         selectVisual(MENU_ITEMS[previous].id, true)
         focusItem(previous)
         break
       }
       case 'Home':
         event.preventDefault()
+        playSound('hover')
         selectVisual('status', true)
         focusItem(0)
         break
       case 'End': {
         event.preventDefault()
         const last = MENU_ITEMS.length - 1
+        playSound('hover')
         selectVisual(MENU_ITEMS[last].id, true)
         focusItem(last)
         break
@@ -276,7 +306,9 @@ export default function MainMenu({
     <>
       <button
         type="button"
+        className="persona-open-cta"
         data-open-destination="true"
+        onMouseEnter={() => playSound('hover')}
         onClick={confirmDestination}
         disabled={destinationIsLoading}
         style={{
@@ -289,17 +321,21 @@ export default function MainMenu({
           background: color.ink950,
           color: color.yellow400,
           border: `${mobile ? 3 : 4}px solid ${color.yellow400}`,
-          boxShadow: `${mobile ? 4 : 6}px ${mobile ? 4 : 6}px 0 ${color.yellow500}`,
+          boxShadow: `${mobile ? 4 : 6}px ${mobile ? 4 : 6}px 0 ${color.red500}`,
           cursor: destinationIsLoading ? 'wait' : 'pointer',
           minHeight: '44px',
           minWidth: '44px',
           borderRadius: 0,
           width: mobile ? undefined : '100%',
-          textAlign: 'left',
-          transition: transition('box-shadow, transform', '80ms'),
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          transition: transition('box-shadow, transform, background-color, color', '100ms', 'var(--ease-snappy)'),
         }}
       >
-        OPEN {selectedItem.world}{selectedItem.id === 'journey' && journeyV2DevelopmentMode ? ' V2' : ''}
+        <span>OPEN {selectedItem.world}{selectedItem.id === 'journey' && journeyV2DevelopmentMode ? ' V2' : ''}</span>
+        <span aria-hidden="true">▶</span>
       </button>
       {destinationNotice && (
         <div className="mm-destination-notice" role="status" aria-live="polite">
@@ -343,15 +379,18 @@ export default function MainMenu({
       <div className="mm-layout" style={{ position: 'relative', zIndex: 3, minHeight: '100vh' }}>
         <div style={{ display: 'contents' }}>
           <div className="mm-left" style={{ display: 'flex', flexDirection: 'column', padding: '32px 32px 40px 64px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '40px', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '36px', flexWrap: 'wrap', gap: '12px' }}>
               <BackControl label="BACK" onBack={onBack} showEscHint />
-              <span style={{ fontFamily: font.mono, fontSize: '0.625rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: color.ink700 }}>
-                NAVIGATION
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <SoundToggle compact />
+                <span style={{ fontFamily: font.mono, fontSize: '0.625rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: color.paper300, opacity: 0.7 }}>
+                  COMMAND MENU
+                </span>
+              </div>
             </div>
 
             <div style={{ marginBottom: '8px' }}>
-              <span style={{ fontFamily: font.mono, fontSize: '0.5625rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: color.ink700 }}>
+              <span style={{ fontFamily: font.mono, fontSize: '0.625rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: color.paper300, opacity: 0.78 }}>
                 SELECT DESTINATION
               </span>
             </div>
@@ -404,14 +443,31 @@ export default function MainMenu({
             )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '28px', paddingTop: '16px', borderTop: `1px solid ${color.ink800}`, flexWrap: 'wrap' }}>
-              <MetadataTag label="v1.0" accent="neutral" />
-              <span style={{ fontFamily: font.mono, fontSize: '0.5625rem', letterSpacing: '0.06em', color: color.ink700, textTransform: 'uppercase' }}>
-                HADYAN FACHRI / 2026
+              <MetadataTag label="v1.2" accent="yellow" />
+              <span style={{ fontFamily: font.mono, fontSize: '0.5625rem', letterSpacing: '0.06em', color: color.paper300, opacity: 0.7, textTransform: 'uppercase' }}>
+                HADYAN FACHRI / CLICK TWICE OR PRESS ENTER TO DEPLOY
               </span>
             </div>
           </div>
 
-          <div className="mm-right" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 64px 48px 32px', position: 'relative' }}>
+          <div className="mm-right" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 64px 48px 32px', position: 'relative', overflow: 'hidden' }}>
+            {/* Persona diagonal crimson stage slash */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: '-12%',
+                right: '-18%',
+                width: '74%',
+                height: '126%',
+                background: color.red500,
+                opacity: 0.14,
+                transform: 'skewX(-12deg)',
+                borderLeft: `4px solid ${color.red500}`,
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            />
             {!isDetailPreview && (
               <div aria-hidden="true" style={{ position: 'absolute', top: '32px', right: '64px', fontFamily: font.display, fontSize: 'clamp(5rem, 9vw, 7rem)', fontWeight: 900, letterSpacing: '0', lineHeight: 0.82, color: 'transparent', WebkitTextStroke: `1px ${color.ink800}`, textTransform: 'uppercase', userSelect: 'none', pointerEvents: 'none', zIndex: 0 }}>
                 {selectedItem.world}
@@ -468,10 +524,10 @@ export default function MainMenu({
         }
         .mm-detail-meta {
           font-family: ${font.mono};
-          font-size: 0.5625rem;
+          font-size: 0.625rem;
           letter-spacing: 0.12em;
           text-transform: uppercase;
-          color: ${color.ink700};
+          color: ${color.yellow400};
           margin-bottom: 6px;
         }
         .mm-detail-title {

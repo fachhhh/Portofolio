@@ -211,12 +211,13 @@ export default function RoleDetailDialog({ roleId, onClose }: RoleDetailDialogPr
           <div
             style={{
               fontFamily: font.mono,
-              fontSize: '0.5625rem',
+              fontSize: '0.625rem',
+              fontWeight: 600,
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
-              color: color.ink700,
+              color: color.yellow400,
               marginBottom: '8px',
-              animation: entryAnim('dialog-content-up', 180, 220, 'var(--ease-snappy)'),
+              animation: entryAnim('dialog-content-up', 140, 60, 'var(--ease-snappy)'),
             }}
           >
             ROLE DOSSIER
@@ -234,7 +235,7 @@ export default function RoleDetailDialog({ roleId, onClose }: RoleDetailDialogPr
               lineHeight: 1,
               textTransform: 'uppercase',
               color: color.paper50,
-              animation: entryAnim('dialog-panel-slam', 240, 240, 'var(--ease-overshoot)'),
+              animation: entryAnim('dialog-panel-slam', 180, 70, 'var(--ease-overshoot)'),
             }}
           >
             {role.title}
@@ -254,7 +255,7 @@ export default function RoleDetailDialog({ roleId, onClose }: RoleDetailDialogPr
               padding: '16px 18px',
               marginBottom: '24px',
               border: `1px solid ${color.ink800}`,
-              animation: entryAnim('dialog-content-up', 200, 280, 'var(--ease-snappy)'),
+              animation: entryAnim('dialog-content-up', 160, 90, 'var(--ease-snappy)'),
             }}
           >
             {role.paragraphs.map((p, i) => (
@@ -277,7 +278,7 @@ export default function RoleDetailDialog({ roleId, onClose }: RoleDetailDialogPr
           <div
             style={{
               marginBottom: '24px',
-              animation: entryAnim('dialog-content-up', 160, 320, 'var(--ease-snappy)'),
+              animation: entryAnim('dialog-content-up', 140, 120, 'var(--ease-snappy)'),
             }}
           >
             <div
@@ -302,7 +303,7 @@ export default function RoleDetailDialog({ roleId, onClose }: RoleDetailDialogPr
                 <span
                   key={item}
                   style={{
-                    animation: entryAnim('dialog-chip-enter', 180, 360 + i * 38),
+                    animation: entryAnim('dialog-chip-enter', 140, 130 + i * 24),
                   }}
                 >
                   <MetadataTag label={item} accent={role.focusAccents[i] ?? 'neutral'} />
@@ -314,7 +315,7 @@ export default function RoleDetailDialog({ roleId, onClose }: RoleDetailDialogPr
           {/* Related topics */}
           <div
             style={{
-              animation: entryAnim('dialog-content-up', 160, 490, 'var(--ease-snappy)'),
+              animation: entryAnim('dialog-content-up', 140, 170, 'var(--ease-snappy)'),
             }}
           >
             <div
@@ -340,7 +341,7 @@ export default function RoleDetailDialog({ roleId, onClose }: RoleDetailDialogPr
                   key={link.label}
                   label={link.label}
                   url={link.url}
-                  animStyle={entryAnim('dialog-chip-enter', 160, 520 + i * 32)}
+                  animStyle={entryAnim('dialog-chip-enter', 140, 190 + i * 22)}
                 />
               ))}
             </div>
@@ -374,13 +375,14 @@ function CloseButton({ onClose }: { onClose: () => void }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'transparent',
-        border: `1px solid ${hovered ? color.paper300 : color.ink700}`,
-        color: hovered ? color.paper50 : color.ink700,
+        background: hovered ? color.red500 : color.ink950,
+        border: `2px solid ${hovered ? color.yellow400 : color.paper300}`,
+        color: hovered ? color.paper50 : color.paper50,
         fontFamily: font.mono,
-        fontSize: '0.8125rem',
+        fontSize: '0.875rem',
+        fontWeight: 700,
         cursor: 'pointer',
-        transition: 'border-color 120ms ease, color 120ms ease',
+        transition: 'border-color 120ms ease, color 120ms ease, background-color 120ms ease',
         /* 44x44 touch target via padding compensation */
         minWidth: '44px',
         minHeight: '44px',

@@ -1,7 +1,12 @@
 {
-  "description": "Showcases a designer's portfolio with structured navigation and accessible, motion-rich screens highlighting projects and skills for clear user engagement.",
+  "title": "Hadyan Fachri — Portfolio (Data, Systems + Interfaces)",
+  "description": "Interactive JRPG-inspired neo-brutalist portfolio of Hadyan Fachri — Computer Science student at Universitas Indonesia building full-stack fintech systems, Computer Vision benchmarks, and expressive UI design systems.",
+  "language": "en",
   "robots": {
-    "index": false
+    "index": true
+  },
+  "icons": {
+    "icon": "/favicon.svg"
   },
   "accessibility": {
     "addBypassLinks": false,

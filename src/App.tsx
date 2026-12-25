@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useRef, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { useReducedMotion } from './lib/reducedMotion'
+import { playSound } from './lib/sound'
 import TitleScreen from './screens/TitleScreen'
 import MainMenu from './screens/MainMenu'
 import type { MenuId, MenuPreviewMode } from './screens/MainMenu'
@@ -167,13 +168,48 @@ function BackTransition({ onDone, reducedMotion }: { onDone: () => void; reduced
   )
 }
 
+type SettledScene = 'title' | 'menu' | 'status' | 'quests' | 'journey' | 'skills' | 'archive' | 'save-point'
+
+const SCENE_TO_HASH: Record<SettledScene, string> = {
+  title: '',
+  menu: '#menu',
+  status: '#status',
+  quests: '#quests',
+  journey: '#journey',
+  skills: '#skill-map',
+  archive: '#archive',
+  'save-point': '#save-point',
+}
+
+function parseHashScene(hash: string): SettledScene {
+  const normalized = hash.replace(/^#\/?/, '').toLowerCase()
+  switch (normalized) {
+    case 'menu': return 'menu'
+    case 'status': return 'status'
+    case 'quests': return 'quests'
+    case 'journey': return 'journey'
+    case 'skill-map':
+    case 'skills': return 'skills'
+    case 'archive': return 'archive'
+    case 'save-point':
+    case 'contact': return 'save-point'
+    default: return 'title'
+  }
+}
+
+function isSettledScene(scene: AppScene): scene is SettledScene {
+  return scene in SCENE_TO_HASH
+}
+
 /* ─── App ──────────────────────────────────────────────────────────────────── */
 
 export default function App() {
   const reducedMotion = useReducedMotion()
 
-  const [scene, setScene]       = useState<AppScene>('title')
+  const initialScene = typeof window !== 'undefined' ? parseHashScene(window.location.hash) : 'title'
+  const [scene, setScene]       = useState<AppScene>(initialScene)
   const [recoiling, setRecoiling] = useState(false)
+  const syncingFromHashRef = useRef(false)
   /* Tracks when the shard transition has fully covered the viewport */
   const [transitionCovered, setTransitionCovered] = useState(false)
   /* Increments each time we return from a destination — resets MainMenu detail preview */
@@ -208,10 +244,60 @@ export default function App() {
   /* Dev controls */
   const [devView, setDevView] = useState<DevView>('title')
   const [devMode, setDevMode] = useState(false)
-  const [journeyV2MapMounted, setJourneyV2MapMounted] = useState(false)
+  const [journeyV2MapMounted, setJourneyV2MapMounted] = useState(initialScene === 'journey')
   const [journeyV2TransitionLocked, setJourneyV2TransitionLocked] = useState(false)
   const [journeyV2ControllerReady, setJourneyV2ControllerReady] = useState(false)
   const journeyV2MotionControllerRef = useRef<JourneyV2MotionController | null>(null)
+
+  /* ── Sync settled scene to URL hash & support browser Back/Forward ── */
+  useEffect(() => {
+    if (devMode || !isSettledScene(scene)) return
+    const targetHash = SCENE_TO_HASH[scene]
+    if (syncingFromHashRef.current) {
+      syncingFromHashRef.current = false
+      return
+    }
+    if (window.location.hash !== targetHash) {
+      const nextUrl = targetHash || `${window.location.pathname}${window.location.search}`
+      window.history.pushState(null, '', nextUrl)
+    }
+  }, [devMode, scene])
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (devMode) return
+      const next = parseHashScene(window.location.hash)
+      syncingFromHashRef.current = true
+      setRecoiling(false)
+      setTransitionCovered(false)
+      setQuestTransitionDirection(null)
+      setQuestTransitionRect(null)
+      setQuestTransitionCovered(false)
+      setQuestTransitionPhase('idle')
+      setSkillTransitionDirection(null)
+      setSkillTransitionRect(null)
+      setSkillTransitionPhase('idle')
+      setSkillMapPresentationPhase('active')
+      skillTransitionLockRef.current = false
+      setSkillTransitionLocked(false)
+      setArchiveTransitionDirection(null)
+      setArchiveTransitionRect(null)
+      setArchiveTransitionPhase('idle')
+      setArchivePresentationPhase('active')
+      archiveTransitionLockRef.current = false
+      setArchiveTransitionLocked(false)
+      setSavePointTransitionDirection(null)
+      setSavePointTransitionRect(null)
+      setSavePointTransitionPhase('idle')
+      setSavePointPresentationPhase('active')
+      savePointTransitionLockRef.current = false
+      setSavePointTransitionLocked(false)
+      setJourneyV2MapMounted(next === 'journey')
+      setScene(next)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [devMode])
 
   const handleJourneyV2CommitMap = useCallback(() => {
     setJourneyV2MapMounted(true)
@@ -219,6 +305,7 @@ export default function App() {
   }, [devMode])
 
   const handleJourneyV2CommitMenu = useCallback(() => {
+    playSound('back')
     setMenuInitialMenuId('journey')
     setMenuInitialPreviewMode('detail')
     setJourneyV2MapMounted(false)
@@ -231,6 +318,7 @@ export default function App() {
   }, [])
 
   const handleJourneyV2Confirm = useCallback(() => {
+    playSound('transition')
     journeyV2MotionControllerRef.current?.startDeploy()
   }, [])
 
@@ -370,6 +458,7 @@ export default function App() {
 
   /* ── Title → Menu ── */
   const handleEnter = useCallback(() => {
+    playSound('transition')
     setMenuInitialMenuId('status')
     setMenuInitialPreviewMode('visual')
     if (devMode) { setDevView('menu'); setScene('menu'); return }
@@ -385,6 +474,7 @@ export default function App() {
   /* ── Menu → Title ── */
   const handleBackToTitle = useCallback(() => {
     if (journeyMotion.isLocked || journeyV2TransitionLocked || skillTransitionLockRef.current || archiveTransitionLockRef.current || savePointTransitionLockRef.current) return
+    playSound('back')
     if (devMode) { setDevView('title'); setScene('title'); return }
     setScene('leaving-menu')
   }, [devMode, journeyMotion.isLocked, journeyV2TransitionLocked])
@@ -415,20 +505,24 @@ export default function App() {
       setSavePointTransitionDirection('seal')
       setSavePointTransitionPhase('entry-press')
       setSavePointPresentationPhase('revealing')
+      playSound('transition')
       setScene('entering-save-point')
       return
     }
     if (devMode) {
+      playSound('confirm')
       setDevView(id)
       setScene(id === 'skill-map' ? 'skills' : id)
       return
     }
     if (scene !== 'menu') return
     if (id === 'status') {
+      playSound('transition')
       setScene('entering-status')
       return
     }
     if (id === 'journey') {
+      playSound('transition')
       startMenuToJourneyMotion()
       return
     }
@@ -443,6 +537,7 @@ export default function App() {
       setSkillTransitionDirection('assemble')
       setSkillTransitionPhase('entry-press')
       setSkillMapPresentationPhase('assembling')
+      playSound('transition')
       setScene('entering-skills')
       return
     }
@@ -457,6 +552,7 @@ export default function App() {
       setArchiveTransitionDirection('reveal')
       setArchiveTransitionPhase('entry-press')
       setArchivePresentationPhase('revealing')
+      playSound('transition')
       setScene('entering-archive')
       return
     }
@@ -466,6 +562,7 @@ export default function App() {
     setQuestTransitionDirection('install')
     setQuestTransitionCovered(false)
     setQuestTransitionPhase('install-confirming')
+    playSound('transition')
     setScene('entering-quests')
   }, [acquireArchiveTransitionLock, acquireSavePointTransitionLock, acquireSkillTransitionLock, devMode, devView, journeyMotion.isLocked, releaseArchiveTransitionLock, releaseSavePointTransitionLock, releaseSkillTransitionLock, savePointDevelopmentReady, scene, startMenuToJourneyMotion, warmSavePointTransition])
 
@@ -481,6 +578,7 @@ export default function App() {
 
   /* ── Status → Menu ── */
   const handleBackToMenu = useCallback(() => {
+    playSound('back')
     setMenuInitialMenuId('status')
     setMenuInitialPreviewMode('detail')
     if (devMode) { setDevView('menu'); setScene('menu'); return }
@@ -499,6 +597,7 @@ export default function App() {
   }, [focusMenuItem])
 
   const handleBackFromQuests = useCallback(() => {
+    playSound('back')
     setMenuInitialMenuId('quests')
     setMenuInitialPreviewMode('detail')
     if (devMode) {
@@ -548,6 +647,7 @@ export default function App() {
   }, [devMode, focusMenuItem, journeyMotion.isLocked, scene, startJourneyToMenuMotion])
 
   const handleBackFromSkills = useCallback(() => {
+    playSound('back')
     setMenuInitialMenuId('skill-map')
     setMenuInitialPreviewMode('detail')
     if (devMode) {
@@ -569,6 +669,7 @@ export default function App() {
   }, [acquireSkillTransitionLock, devMode, focusMenuItem, scene])
 
   const handleBackFromArchive = useCallback(() => {
+    playSound('back')
     setMenuInitialMenuId('archive')
     setMenuInitialPreviewMode('detail')
     if (devMode) {
@@ -605,11 +706,6 @@ export default function App() {
     setSkillTransitionPhase('idle')
     setSkillMapPresentationPhase('active')
     releaseSkillTransitionLock()
-    setArchiveTransitionDirection(null)
-    setArchiveTransitionRect(null)
-    setArchiveTransitionPhase('idle')
-    setArchivePresentationPhase('active')
-    releaseArchiveTransitionLock()
   }, [releaseSkillTransitionLock])
 
   const handleArchiveTransitionCovered = useCallback(() => {
@@ -632,6 +728,7 @@ export default function App() {
   }, [releaseArchiveTransitionLock])
 
   const handleBackFromSavePoint = useCallback(() => {
+    playSound('back')
     setMenuInitialMenuId('save-point')
     setMenuInitialPreviewMode('detail')
     if (scene !== 'save-point' || !acquireSavePointTransitionLock()) return

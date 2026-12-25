@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { color, font, border, radius, transition } from '../lib/tokens'
+import { playSound } from '../lib/sound'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'icon-only'
 export type ButtonState   = 'default' | 'hover' | 'pressed' | 'focused' | 'disabled' | 'loading'
@@ -105,8 +106,16 @@ export default function ImpactButton({
       disabled={isInactive}
       aria-disabled={isInactive}
       aria-busy={isLoading}
-      onClick={onClick}
-      onMouseEnter={() => !forceState && !isInactive && setInternalState('hover')}
+      onClick={() => {
+        if (!isInactive) playSound('confirm')
+        onClick?.()
+      }}
+      onMouseEnter={() => {
+        if (!forceState && !isInactive) {
+          setInternalState('hover')
+          playSound('hover')
+        }
+      }}
       onMouseLeave={() => !forceState && !isInactive && setInternalState('default')}
       onFocus={()    => !forceState && !isInactive && setInternalState('focused')}
       onBlur={()     => !forceState && !isInactive && setInternalState('default')}

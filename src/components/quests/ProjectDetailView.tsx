@@ -49,19 +49,19 @@ export default function ProjectDetailView({
         index="02"
         title="CURRENT STATE"
         items={[
-          `This package is currently marked as: ${project.status.replace(/-/g, ' ')}.`,
-          'Case-study content has not yet been installed.',
+          `Build stage: ${project.status.replace(/-/g, ' ').toUpperCase()} (${project.versionLabel}, ${project.year}).`,
+          `Delivered across ${project.platform.join(' & ')} using ${project.stack.slice(0, 4).join(', ')}.`,
         ]}
       />
       <ProjectDetailSection index="03" title="PROJECT PURPOSE" items={[project.summary]} />
     </div>
   ) : activeTab === 'build-notes' ? (
     <div className="quests-build-notes">
-      <ProjectDetailSection index="01" title="PROBLEM SLOT" note="What problem or opportunity belongs to this project?" items={project.problem} />
-      <ProjectDetailSection index="02" title="MY CONTRIBUTION" note="What role did Hadyan play?" items={project.contribution} />
-      <ProjectDetailSection index="03" title="BUILD PROCESS" note="What approach, method, or technical decisions were involved?" items={project.process} />
-      <ProjectDetailSection index="04" title="CURRENT RESULT" note="What currently exists?" items={project.outcome} />
-      <ProjectDetailSection index="05" title="REFLECTION" note="What was learned or what comes next?" items={project.reflection} />
+      <ProjectDetailSection index="01" title="PROBLEM CONTEXT" note="Core challenge & real-world constraints" items={project.problem} />
+      <ProjectDetailSection index="02" title="MY CONTRIBUTION" note="Ownership, systems & design role" items={project.contribution} />
+      <ProjectDetailSection index="03" title="BUILD PROCESS" note="Architecture, iteration & trade-offs" items={project.process} />
+      <ProjectDetailSection index="04" title="CURRENT RESULT" note="Verified deliverables & live state" items={project.outcome} />
+      <ProjectDetailSection index="05" title="REFLECTION" note="Key engineering & design takeaways" items={project.reflection} />
     </div>
   ) : activeTab === 'artifacts' ? (
     <ProjectArtifactViewer

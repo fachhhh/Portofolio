@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BackControl from '../components/BackControl'
+import SoundToggle from '../components/SoundToggle'
 import ArchiveRecordDetail from '../components/archive/ArchiveRecordDetail'
 import ArchiveRecordTile from '../components/archive/ArchiveRecordTile'
+import { playSound } from '../lib/sound'
 import {
   archiveCategories,
   archiveCategoryCounts,
@@ -66,6 +68,7 @@ export default function ArchiveScreen({
 
   const openRecord = useCallback((record: ArchiveRecord, trigger: HTMLButtonElement) => {
     if (interactionLocked) return
+    playSound('confirm')
     returnRecordIdRef.current = record.id
     recordRefs.current.set(record.id, trigger)
     setSelectedRecordId(record.id)
@@ -75,6 +78,7 @@ export default function ArchiveScreen({
 
   const chooseFilter = useCallback((filter: ArchiveFilter) => {
     if (interactionLocked) return
+    playSound('select')
     setActiveFilter(filter)
     const selected = archiveRecords.find((record) => record.id === selectedRecordId)
     if (selected && filter !== 'all' && selected.category !== filter) {
@@ -88,6 +92,7 @@ export default function ArchiveScreen({
     if (selectedIndex < 0) return
     const next = filteredRecords[selectedIndex + direction]
     if (!next) return
+    playSound('select')
     returnRecordIdRef.current = next.id
     setSelectedRecordId(next.id)
     setMediaIndex(0)
@@ -112,7 +117,10 @@ export default function ArchiveScreen({
           <h1 ref={titleRef} tabIndex={-1}>CURATED<br />FRAGMENTS</h1>
         </div>
         <div className="archive-header__tools">
-          {onBack && <BackControl onBack={onBack} tone="light" />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <SoundToggle compact tone="light" />
+            {onBack && <BackControl onBack={onBack} tone="light" />}
+          </div>
           <dl aria-label="Archive summary">
             <div><dt>RECORDS</dt><dd>{String(archiveRecords.length).padStart(2, '0')}</dd></div>
             <div><dt>RANGE</dt><dd>A-001—A-{String(archiveRecords.length).padStart(3, '0')}</dd></div>
