@@ -249,5 +249,7 @@ export async function handleContactRequest(
 }
 
 export default {
-  fetch: handleContactRequest,
+  fetch(request: Request) {
+    return handleContactRequest(request, process.env, fetch)
+  },
 }
